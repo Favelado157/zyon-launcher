@@ -8,6 +8,7 @@ const game = require('./game.cjs');
 const updates = require('./updates.cjs');
 const edition = require('./edition.cjs');
 const offline = require('./offline.cjs');
+const versions = require('./versions.cjs');
 const publisher = require('./release-config.json');
 function discordInvite(value){
  if(!value)return '';try{const u=new URL(String(value).trim());if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash)return '';
@@ -26,7 +27,7 @@ app.on('second-instance', () => { if (window) { if (window.isMinimized()) window
 const defaults = () => ({
   instanceDir: path.join(root, 'instances', 'zyon-client-1.8.9'), minecraftRoot: path.join(root, 'minecraft'),
   memoryGB: 2, githubRepository: publisher.githubRepository || '',
-  edition: edition.EDITION, loginMode: 'nickname-offline', offlineNickname: '', previousInstanceDir: ''
+  selectedVersion: versions.DEFAULT, edition: edition.EDITION, loginMode: 'nickname-offline', offlineNickname: '', previousInstanceDir: ''
 });
 async function log(message) {
   const line = `${new Date().toISOString()}  ${String(message).replaceAll(/[\r\n]/g, ' ')}\n`;
@@ -43,8 +44,10 @@ function noOperation(requireGameClosed = false) {
   if (requireGameClosed && gameChild) throw new Error('Feche o Minecraft antes desta operação.');
 }
 async function state() {
+  const context=versions.context(config,root);
   let installed = false;
   try {
+    if(context.selected.kind==='vanilla'){installed=!!await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot);}else{
     await edition.validateInstance(config.instanceDir, payload);
     const manifest = await core.readJson(path.join(payload, 'manifest.json'));
     const modFile = core.clientFile(config.instanceDir);
@@ -52,13 +55,14 @@ async function state() {
     const java = await core.readJson(path.join(root, 'java.json'), {});
     installed = !!ready && typeof java.executable === 'string' && await core.exists(java.executable)
       && await core.exists(modFile) && core.digest(await fs.readFile(modFile)) === manifest.sha256;
+    }
   } catch { installed = false; }
   const profile = await offline.profileStatus(config.offlineNickname);
-  return { ...config, installed, busy, busyType, running: !!gameChild, gameReady, gameError, version: app.getVersion(),
+  return { ...config, instanceDir:context.instanceDir, selectedProfile:context.selected, windowMaximized:!!window?.isMaximized?.(), installed, busy, busyType, running: !!gameChild, gameReady, gameError, version: app.getVersion(),
     maxMemoryGB: Math.max(1, Math.min(16, Math.floor(os.totalmem() / 1024 ** 3) - 2)), platform: process.platform,
     account: profile.profile, profileError: profile.error, offlinePreview: false,
     authConfigured: false, update: lastUpdate, updateMessage,
-    updatesConfigured: !!config.githubRepository, discordConfigured: !!discordUrl, profile: 'Zyon Client 1.8.9 — offline', root };
+    updatesConfigured: !!config.githubRepository, discordConfigured: !!discordUrl, profile: context.selected.label+' — offline', root };
 }
 function register(channel, handler) {
   ipcMain.handle('zyon:' + channel, async (event, ...args) => {
@@ -68,6 +72,8 @@ function register(channel, handler) {
   });
 }
 async function prepareInstallation() {
+  const context=versions.context(config,root);
+  if(context.selected.kind==='vanilla'){const prepared=await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot);if(prepared){notify('progress',{step:'done',percent:100,message:context.selected.label+' pronto para jogar.'});return;}await versions.prepare({root,versionId:context.selected.id,instanceDir:context.instanceDir,minecraftRoot:config.minecraftRoot,signal:controller.signal,emit:value=>notify('progress',value)});return;}
   await edition.validateInstance(config.instanceDir, payload);
   await edition.migrateProfiles(config.previousInstanceDir, config.instanceDir);
   const localReady = await game.readReady(root, config.instanceDir, config.minecraftRoot);
@@ -86,8 +92,12 @@ async function prepareInstallation() {
   await log('Instância própria preparada.');
 }
 register('state', state);
+register('versions', options => versions.catalog(root,{refresh:options?.refresh===true}));
+register('select-version', async key=>{noOperation(true);busy=true;busyType='version';try{const selected=await versions.select(root,key);await saveConfig({...config,selectedVersion:selected.key});config.selectedVersion=selected.key;gameError='';}finally{busy=false;busyType='';}return state();});
+register('window-action', action=>{if(!['minimize','maximize','close'].includes(action))throw Error('Controle de janela inválido.');if(action==='minimize')window.minimize();if(action==='maximize'){if(window.isMaximized())window.unmaximize();else window.maximize();}if(action==='close'){window.close();return{closed:true};}return{maximized:!!window.isMaximized?.()};});
 register('pick', async kind => {
   noOperation(true);
+  if(versions.context(config,root).selected.kind!=='zyon')throw Error('As pastas das versões Minecraft são organizadas automaticamente.');
   if (kind !== 'instance') throw new Error('Destino inválido.');
   const result = await dialog.showOpenDialog(window, { title: 'Pasta do Zyon Client', properties: ['openDirectory', 'createDirectory'] });
   if (result.canceled) return state();
@@ -123,10 +133,10 @@ register('launch', async () => {
       // Large first-time downloads can outlast the session freshness window.
       session = await offline.resolveSession(config.offlineNickname);
     }
-    await edition.validateInstance(config.instanceDir, payload);
-    const ready = await game.readReady(root, config.instanceDir, config.minecraftRoot);
+    const context=versions.context(config,root);
+    const ready=context.selected.kind==='vanilla'?await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot):await game.readReady(root,config.instanceDir,config.minecraftRoot);
     if (!ready) throw new Error('A instalação está incompleta. Prepare-a novamente.');
-    const java = await core.readJson(path.join(root, 'java.json'));
+    const java=context.selected.kind==='vanilla'?{executable:ready.javaExecutable}:await core.readJson(path.join(root,'java.json'));
     const gameLog = path.join(root, 'game.log');
     if (await core.exists(gameLog) && (await fs.stat(gameLog)).size > 5 * 1024 * 1024) await fs.rename(gameLog, gameLog + '.previous').catch(() => {});
     if (controller.signal.aborted) throw new Error('Inicialização cancelada.');
@@ -173,7 +183,7 @@ register('install-update', async () => {
 register('folder', async kind => {
   if (!['logs', 'instance', 'previous'].includes(kind)) throw new Error('Pasta inválida.');
   if (kind === 'previous' && !config.previousInstanceDir) throw new Error('Não há pasta anterior registrada.');
-  const folder = kind === 'logs' ? root : kind === 'previous' ? config.previousInstanceDir : config.instanceDir; await fs.mkdir(folder, { recursive: true });
+  const folder = kind === 'logs' ? root : kind === 'previous' ? config.previousInstanceDir : versions.context(config,root).instanceDir; await fs.mkdir(folder, { recursive: true });
   const error = await shell.openPath(folder); if (error) throw new Error(error); return true;
 });
 register('external', async kind => {
@@ -200,15 +210,17 @@ if (lock) app.whenReady().then(async () => {
     const previous = await core.readJson(path.join(root, 'config.json'), {});
     Object.assign(config, edition.migrate(previous, root, publisher));
     config.loginMode = 'nickname-offline';
+    try{config.selectedVersion=versions.profile(previous.selectedVersion||versions.DEFAULT).key;}catch{config.selectedVersion=versions.DEFAULT;}
     try { config.offlineNickname = offline.nickname(previous.offlineNickname); } catch { config.offlineNickname = ''; }
     if (typeof previous.minecraftRoot === 'string' && path.isAbsolute(previous.minecraftRoot)) config.minecraftRoot = previous.minecraftRoot;
     if (Number.isInteger(previous.memoryGB) && previous.memoryGB >= 1 && previous.memoryGB <= 16) config.memoryGB = previous.memoryGB;
   } catch { await log('Configuração inválida; valores padrão aplicados.'); }
   config.memoryGB = Math.min(config.memoryGB, Math.max(1, Math.min(16, Math.floor(os.totalmem() / 1024 ** 3) - 2)));
   await saveConfig();
-  window = new BrowserWindow({ width: 1240, height: 900, minWidth: 1020, minHeight: 740, show: false,
-    title: 'Zyon Client', backgroundColor: '#060f1b', icon: path.join(__dirname, 'assets/icon.png'),
+  window = new BrowserWindow({ width: 1280, height: 820, minWidth: 980, minHeight: 660, show: false, frame: false, thickFrame: true,
+    title: 'Zyon Launcher', backgroundColor: '#060f1b', icon: path.join(__dirname, 'assets/icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true } });
+  for(const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen'])window.on(event,()=>notify('window-state',{maximized:window.isMaximized()}));
   window.removeMenu(); window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault()); window.once('ready-to-show', () => window.show());
   window.on('close', event => { if (gameChild) { event.preventDefault(); window.hide(); } });

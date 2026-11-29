@@ -1,7 +1,7 @@
 {
   "name": "zyon-launcher",
-  "version": "2.0.0",
-  "description": "Zyon Client 1.8.9 independente, HUD editavel, aba Xit e perfil por nick",
+  "version": "2.1.0",
+  "description": "Zyon Launcher neon azul com sele\u00e7\u00e3o de vers\u00f5es Minecraft",
   "author": "Zyon",
   "private": true,
   "main": "main.cjs",
@@ -44,7 +44,8 @@
       "updates.cjs",
       "release-config.json",
       "edition.cjs",
-      "offline.cjs"
+      "offline.cjs",
+      "versions.cjs"
     ],
     "extraResources": [
       {

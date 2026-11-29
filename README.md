@@ -1,10 +1,18 @@
-# Zyon Launcher / Zyon Client 2.0
+# Zyon Launcher / Zyon Client 2.1
 
-Launcher Windows x64 para Minecraft Java 1.8.9, com inicialização independente, entrada por nick offline, HUD editável, aba Xit e suporte a capas públicas OptiFine.
+Launcher Windows x64 com interface azul neon, controles de janela integrados e seleção de versões do Minecraft Java. O perfil Zyon Client 1.8.9 inclui inicialização independente, entrada por nick offline, HUD editável, aba Xit e suporte a capas públicas OptiFine.
 
 ## Uso
 
-Instale o EXE de [Releases](https://github.com/Favelado157/zyon-launcher/releases/latest), abra **Zyon Launcher**, salve o nick em **Perfil offline** e pressione **Jogar offline**. A primeira preparação baixa Java e componentes oficiais verificados. O client não carrega Forge, FML ou Launchwrapper. Servidores que exigem autenticação online continuam exigindo uma conta válida.
+Instale o EXE de [Releases](https://github.com/Favelado157/zyon-launcher/releases/latest), abra **Zyon Launcher**, salve o nick em **Meu perfil**, selecione uma instalação e pressione **Jogar**. A primeira preparação baixa Java e componentes oficiais verificados. O client não carrega Forge, FML ou Launchwrapper. Servidores que exigem autenticação online continuam exigindo uma conta válida.
+
+## Versões do Minecraft
+
+O seletor ao lado de Jogar e a página **Instalações** oferecem versões estáveis de 1.7.10 em diante. O catálogo oficial é atualizado em segundo plano e tem cache para uso offline. Cada versão vanilla usa `%APPDATA%/ZyonLauncher/instances/minecraft-<versão>`; a instalação Zyon 1.8.9 mantém sua pasta anterior. Os mundos não são migrados automaticamente entre versões.
+
+O launcher baixa os componentes oficiais com hashes verificados e escolhe o Java necessário pela versão (8, 17, 21, 25 ou outro disponível). A primeira preparação exige internet. **O HUD, a aba Xit, as capas e a integração CIT do Zyon ficam no perfil Zyon Client 1.8.9.** As demais instalações são Minecraft Java vanilla, sem Forge.
+
+A barra superior permite arrastar, minimizar, maximizar/restaurar e fechar. O redimensionamento respeita o mínimo de 980 × 660. Fechar durante uma partida mantém o processo do jogo ativo.
 
 **Shift direito** abre o painel; **Recursos** mantém o HUD atual; **Xit** agrupa as 15 funções da primeira edição. Os módulos Xit começam desligados e podem ser configurados, favoritados e vinculados a uma tecla. O botão **?** explica cada função. **Ctrl direito** abre o editor de widgets, **C** controla o zoom e **End** desliga os recursos.
 
@@ -36,6 +44,6 @@ node build/prepare-release.cjs --checksums
 
 `build/client.cjs` baixa dependências com hashes verificados, cria o runtime vanilla derivado apenas em `client-src/build`, compila os hooks próprios e gera o SDK em `payload`. **Não distribua** `client-src/build/vanilla-client.jar` nem o arquivo original Minecraft. O SDK contém somente código Zyon, ASM, mapeamentos simbólicos e recursos próprios.
 
-Ao publicar `main`, o workflow Windows compila e testa tudo, gera a versão `2.0.<número da execução>`, constrói o instalador e publica uma release com SHA-256. O launcher consulta esse canal e pede ao usuário para instalar as atualizações.
+Ao publicar `main`, o workflow Windows compila e testa tudo, gera a versão `2.1.<número da execução>`, constrói o instalador e publica uma release com SHA-256. O launcher consulta esse canal e pede ao usuário para instalar as atualizações.
 
 Aplicativo independente de terceiros, sem afiliação à Mojang/Microsoft. Consulte `build/release-notes.md` para as mudanças e limitações.

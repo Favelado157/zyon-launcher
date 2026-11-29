@@ -27,7 +27,7 @@ module.exports = async context => {
   try {
     require('@electron/asar').extractAll(path.join(context.appOutDir, 'resources', 'app.asar'), check);
     const packaged = require('node:module').createRequire(path.join(check, 'package.json'));
-    for (const module of ['./core.cjs','./game.cjs','./offline.cjs','./updates.cjs']) packaged(module);
+    for (const module of ['./core.cjs','./game.cjs','./offline.cjs','./updates.cjs','./versions.cjs']) packaged(module);
     console.log('Zyon: packaged backend dependencies verified.');
   } finally { await fs.rm(check, {recursive:true,force:true}); }
   const files = [], dirs = [];

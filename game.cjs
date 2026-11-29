@@ -211,7 +211,8 @@ function redactGameLog(value, session) {
   return text.replace(/(access[_-]?token[=: ]+)[^\s,;}]+/gi, '$1[omitido]');
 }
 function launch({ javaExe, ready, session, memoryGB, onOutput = () => {}, onReady = () => {}, onExit = () => {}, spawnProcess = spawn }) {
-  const args = launchArguments(ready, session, memoryGB);
+  const vanilla = ready.engine === 'mojang-vanilla-1';
+  const args = vanilla ? require('./versions.cjs').launchArguments(ready, session, memoryGB) : launchArguments(ready, session, memoryGB);
   return new Promise((resolve, reject) => {
     // javaw.exe has no console. Hiding its GUI can also hide LWJGL's first window.
     const child = spawnProcess(javaExe, args, { cwd: ready.instanceDir, shell: false, windowsHide: false, env: javaEnvironment(), stdio: ['ignore', 'pipe', 'pipe'] });
@@ -220,7 +221,7 @@ function launch({ javaExe, ready, session, memoryGB, onOutput = () => {}, onRead
       const text = redactGameLog(value, session);
       tail = (tail + text).slice(-6000);
       onOutput(text);
-      if (!menuReady && text.includes('ZYON_MENU_READY')) { menuReady = true; onReady(); }
+      if (!menuReady && (text.includes('ZYON_MENU_READY') || vanilla && /Created:.*(?:atlas|textures)/i.test(text))) { menuReady = true; onReady(); }
     };
     for (const stream of [child.stdout, child.stderr]) {
       if (!stream) continue;
