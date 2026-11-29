@@ -7,22 +7,22 @@ async function call(name,...args){if(!window.zyon)throw Error('Abra o Zyon Clien
 function showPage(next){page=next;for(const element of document.querySelectorAll('.page'))element.classList.toggle('hidden',element.id!=='page-'+next);for(const element of document.querySelectorAll('.nav'))element.classList.toggle('active',element.dataset.page===next);}
 function applyBusy(){
  const busy=!!operation||!!current?.busy,running=!!current?.running,blocked=busy||running;
- for(const element of document.querySelectorAll('[data-pick],#memory,#saveAction,#prepareAction,#nicknameAction,#nicknameInput'))element.disabled=blocked;
+ for(const element of document.querySelectorAll('[data-pick],#memory,#saveAction,#prepareAction,#nicknameAction,#nicknameInput,#versionPicker,[data-profile]'))element.disabled=blocked;
  $('mainAction').disabled=blocked;$('launchAction').disabled=blocked||!current?.installed;
  $('installUpdateAction').disabled=blocked||!updateAvailable?.available;
  $('cancelAction').classList.toggle('hidden',!busy);$('updateCancel').classList.toggle('hidden',operation!=='update');
- $('mainAction').textContent=busy?'Aguarde…':running?current.gameReady?'Minecraft aberto':'Iniciando Minecraft…':!current?.account?'Escolher nick':'Jogar offline';
- if(busy)$('statusBadge').textContent={login:'Conectando sua conta',prepare:'Verificando e preparando',launch:'Verificando e iniciando',update:'Baixando atualização'}[operation||current?.busyType]||'Aguarde…';
+ $('playLabel').textContent=busy?'AGUARDE…':running?current.gameReady?'JOGANDO':'INICIANDO…':!current?.account?'SEU NICK':'JOGAR';
+ if(busy)$('statusBadge').textContent={login:'Conectando sua conta',prepare:'Verificando e preparando',launch:'Verificando e iniciando',update:'Baixando atualização',version:'Selecionando versão'}[operation||current?.busyType]||'Aguarde…';
 }
 function render(state){
- current=state; $('discordAction').disabled=!state.discordConfigured;$('discordAction').title=state.discordConfigured?'Abrir o servidor Discord do Zyon':'Convite do Discord em configuração';$('discordCaption').textContent=state.discordConfigured?'Entre para a comunidade':'Convite em configuração';
+ current=state; renderSelection(); $('discordAction').disabled=!state.discordConfigured;$('discordAction').title=state.discordConfigured?'Abrir o servidor Discord do Zyon':'Convite do Discord em configuração';$('discordCaption').textContent=state.discordConfigured?'Entre para a comunidade':'Convite em configuração';
  $('statusBadge').textContent=state.running?state.gameReady?'Minecraft em execução':'Iniciando Minecraft…':!state.account?'Escolha seu nick':state.installed?'Arquivos preparados':'Prepare os arquivos';
  $('statusBadge').classList.toggle('ready',state.installed||state.running);$('installDot').classList.toggle('hidden',state.installed);
  $('appVersion').textContent='v'+state.version;$('currentVersion').textContent='v'+state.version;
  $('instancePath').value=state.instanceDir;$('minecraftPath').value=state.minecraftRoot;$('previousAction').classList.toggle('hidden',!state.previousInstanceDir);
  $('memory').max=state.maxMemoryGB;if(document.activeElement!==$('memory')){$('memory').value=state.memoryGB;$('memoryValue').textContent=state.memoryGB;}$('maxMemory').textContent=state.maxMemoryGB+' GB';
- $('heroStatus').textContent=state.running?state.gameReady?'Seu Minecraft está aberto':'Carregando Minecraft':!state.account?'Escolha seu nick':state.installed?'Pronto para jogar offline':'Prepare seu Zyon';
- $('heroHint').textContent=state.gameError|| (state.running?'Zyon Client em execução.':state.account?'Perfil '+state.account.name+' · modo offline, sem login neste aplicativo.':state.profileError||'Digite seu nick para jogar offline.');
+ $('heroStatus').textContent=state.running?state.gameReady?'Jogo em execução':'Iniciando Minecraft':!state.account?'Escolha seu nick':state.installed?'Pronto para jogar':'Sua próxima partida';
+ $('heroHint').textContent=state.gameError|| (state.running?selected().label+' em execução.':state.account?'Perfil '+state.account.name+' · modo offline, sem login neste aplicativo.':state.profileError||'Digite seu nick para jogar offline.');
  $('accountName').textContent=state.account?state.account.name:'Seu nick offline';$('accountDescription').textContent=state.account?'Nick salvo neste PC. Servidores que exigem autenticação online precisam de uma sessão online válida.':state.profileError;
  if(document.activeElement!==$('nicknameInput'))$('nicknameInput').value=state.offlineNickname||'';
  $('prepareAction').textContent=state.installed?'Conferir arquivos locais':'Preparar arquivos';
@@ -65,14 +65,17 @@ async function run(kind, task) {
   }
 }
 function needProfile(){showPage('account');$('nicknameInput').focus();toast(current.profileError||'Escolha um nick antes de jogar.',true);}
-async function prepare(){if(!current.account){needProfile();return;}showPage('install');currentStep=-1;await run('prepare',async()=>{await call('prepare');toast('Zyon preparado para jogar offline.');});}
-async function play(){if(!current.account){needProfile();return;}await run('launch',async()=>{const started=await call('launch');if(started.gameError)throw Error(started.gameError);if(!started.gameReady)toast('Iniciando Zyon offline.');});}
+async function prepare(){if(!current.account){needProfile();return;}showPage('install');currentStep=-1;await run('prepare',async()=>{await call('prepare');toast(selected().label+' preparado para jogar offline.');});}
+async function play(){if(!current.account){needProfile();return;}if(!current.installed)showPage('install');await run('launch',async()=>{const started=await call('launch');if(started.gameError)throw Error(started.gameError);if(!started.gameReady)toast('Iniciando '+selected().label+'.');});}
 document.addEventListener('click',async event=>{
  const button=event.target.closest('button');if(!button||button.disabled)return;
  try{
-  if(button.dataset.page){showPage(button.dataset.page);return;}
+  if(button.dataset.window){const result=await call('windowAction',button.dataset.window);applyWindow(result);return;}
+  if(button.dataset.profile){await chooseVersion(button.dataset.profile);return;}
+  if(button.dataset.page){showPage(button.dataset.page);if(button.dataset.page==='versions')loadVersions().catch(()=>{});return;}
   if(button.dataset.pick){render(await call('pick',button.dataset.pick));return;}
   switch(button.dataset.action){
+   case 'refresh-versions':await loadVersions(true);break;
    case 'primary':await play();break;
    case 'prepare':await prepare();break;
    case 'launch':await play();break;
@@ -94,4 +97,34 @@ $('memory').addEventListener('input',()=>{$('memoryValue').textContent=$('memory
 window.zyon?.onProgress(progress);
 window.zyon?.onEvent('game-state',value=>{if(current)current.running=value.running;refresh().catch(()=>{});if(value.error)toast(value.error,true);else if(value.ready)toast('Minecraft carregado.');});
 window.zyon?.onEvent('update-state',value=>{renderUpdate(value,value.error);applyBusy();});window.zyon?.onEvent('update-download',value=>{$('updateProgress').textContent='Baixando atualização: '+(value.total?Math.floor(100*value.received/value.total):0)+'%';});
-refresh().catch(error=>toast(error.message,true));
+refresh().then(()=>loadVersions()).catch(error=>toast(error.message,true));
+
+let catalogProfiles=[{key:'zyon-1.8.9',kind:'zyon',id:'1.8.9',label:'Zyon Client 1.8.9'}],catalogLoading=null;
+function selected(){return current?.selectedProfile||catalogProfiles[0];}
+function note(profile){return profile.kind==='zyon'?'HUD + recursos do Zyon':'Minecraft Java · Vanilla';}
+function available(){const list=[...catalogProfiles];if(current?.selectedProfile&&!list.some(p=>p.key===current.selectedProfile.key))list.push(current.selectedProfile);return list;}
+function renderSelection(){
+ const p=selected(),zyon=p.kind==='zyon';$('selectedVersionName').textContent=p.label;$('selectedVersionNote').textContent=note(p);$('installVersionLabel').textContent=p.id;
+ $('profileNickname').textContent=current?.account?.name||'Escolher meu nick';$('profileInitials').textContent=(current?.account?.name||'Z').slice(0,2).toUpperCase();
+ $('heroEdition').textContent=zyon?'✦  A EXPERIÊNCIA ZYON':'◇  MINECRAFT JAVA · '+p.id;
+ $('editionDescription').textContent=zyon?'Um novo jeito de viver seus blocos favoritos. Seu HUD, seus recursos e o seu estilo.':'Seu mundo no Minecraft '+p.id+'. Uma instalação própria, pronta para suas aventuras.';
+ $('heroSpecs').replaceChildren(...(zyon?['HUD PERSONALIZÁVEL','CLIENT INDEPENDENTE','SEU NICK']:['MUNDOS SEPARADOS','JAVA AUTOMÁTICO','VERSÃO '+p.id]).map(text=>{const span=document.createElement('span');span.textContent=text;return span;}));
+ const folder=document.querySelector('[data-pick="instance"]');if(folder)folder.classList.toggle('hidden',!zyon);
+ document.querySelector('[data-step="engine"] strong').textContent=zyon?'Zyon Client':'Bibliotecas do Minecraft';document.querySelector('[data-step="client"] strong').textContent=p.label;document.querySelector('[data-step="client"] p').textContent=zyon?'HUD, aba Xit e texturas de armadura incluídos.':'Minecraft Java vanilla, em uma pasta própria.';
+ applyWindow({maximized:!!current?.windowMaximized});renderVersions();
+}
+function applyWindow(value){const max=!!value?.maximized,b=$('maximizeAction');b.setAttribute('aria-label',max?'Restaurar janela':'Maximizar');b.title=max?'Restaurar janela':'Maximizar';b.innerHTML=max?'<svg viewBox="0 0 16 16"><path d="M5 3h8v8M3 5h8v8H3Z"/></svg>':'<svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg>';}
+function renderVersions(){
+ const active=selected().key;
+ function option(p,card){const button=document.createElement('button');button.dataset.profile=p.key;button.disabled=!!operation||!!current?.busy||!!current?.running;
+ if(card){const article=document.createElement('article');article.className='installation-card'+(p.key===active?' selected':'');const icon=document.createElement('span');icon.className='install-symbol';icon.textContent=p.kind==='zyon'?'Z':'◇';const copy=document.createElement('div'),h=document.createElement('h3'),sub=document.createElement('p');h.textContent=p.label;sub.textContent=note(p)+(p.latest?' · Mais recente':'');copy.append(h,sub);button.className='secondary';button.textContent=p.key===active?'Selecionada':'Selecionar';article.append(icon,copy,button);return article;}
+ button.className='version-option'+(p.key===active?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',String(p.key===active));const icon=document.createElement('span');icon.className='version-symbol';icon.textContent=p.kind==='zyon'?'Z':'◇';const copy=document.createElement('span'),title=document.createElement('strong'),sub=document.createElement('small'),tick=document.createElement('span');title.textContent=p.label;sub.textContent=note(p)+(p.latest?' · Mais recente':'');copy.append(title,sub);tick.className='version-tick';tick.textContent=p.key===active?'✓':'';button.append(icon,copy,tick);return button;
+ }
+ const q=$('versionSearch').value.toLowerCase(),iq=$('installationsSearch').value.toLowerCase(),profiles=available();$('versionList').replaceChildren(...profiles.filter(p=>p.label.toLowerCase().includes(q)).map(p=>option(p,false)));$('installationList').replaceChildren(...profiles.filter(p=>p.label.toLowerCase().includes(iq)).map(p=>option(p,true)));$('catalogCount').textContent=profiles.length+' instalações disponíveis';
+}
+async function loadVersions(refresh=false){if(catalogLoading)return catalogLoading;const b=$('refreshVersionsAction');b.disabled=true;$('catalogCount').textContent='Carregando catálogo…';catalogLoading=(async()=>{try{const result=await call('versions',{refresh});catalogProfiles=result.profiles;$('catalogError').textContent=result.error||'';renderVersions();}catch(e){$('catalogError').textContent='Sem conexão com o catálogo. Você pode jogar as instalações já preparadas.';renderVersions();}finally{b.disabled=false;catalogLoading=null;}})();return catalogLoading;}
+function closeVersions(){const wasOpen=!$('versionPanel').classList.contains('hidden');$('versionPanel').classList.add('hidden');$('versionPicker').setAttribute('aria-expanded','false');if(wasOpen)$('versionPicker').focus();}
+async function chooseVersion(key){if(operation||current?.busy||current?.running)return;await run('version',async()=>{render(await call('selectVersion',key));closeVersions();showPage('home');toast(selected().label+' selecionado.');});}
+$('versionPicker').addEventListener('click',()=>{const open=$('versionPanel').classList.contains('hidden');$('versionPanel').classList.toggle('hidden',!open);$('versionPicker').setAttribute('aria-expanded',String(open));if(open){$('versionSearch').value='';renderVersions();$('versionSearch').focus();loadVersions().catch(()=>{});}});
+$('closeVersionPanel').addEventListener('click',closeVersions);$('versionSearch').addEventListener('input',renderVersions);$('installationsSearch').addEventListener('input',renderVersions);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVersions();});document.addEventListener('click',e=>{if(!e.target.closest('#versionPanel,#versionPicker'))closeVersions();});window.zyon?.onEvent('window-state',applyWindow);
