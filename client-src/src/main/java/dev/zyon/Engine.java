@@ -5,6 +5,7 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.*;
 import net.minecraft.entity.item.EntityArmorStand;
+import net.minecraft.entity.boss.EntityDragonPart;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
@@ -56,11 +57,18 @@ public final class Engine {
   target=null;
   if(f("killaura").enabled()&&weapon(f("killaura"))){target=findTarget(f("killaura").number("range"),f("killaura").number("fov"));if(target!=null){if(f("killaura").flag("rotate"))aim(target,180);attack(target,f("killaura").number("cps"));return;}}
   if(f("aimassist").enabled()&&Mouse.isButtonDown(0)&&weapon(f("aimassist"))){EntityLivingBase t=findTarget(f("aimassist").number("range"),f("aimassist").number("fov"));if(t!=null)aim(t,(float)f("aimassist").number("turn"));}
+  Entity clicked=mc.objectMouseOver==null?null:mc.objectMouseOver.entityHit;
   EntityLivingBase pointed=mc.objectMouseOver!=null&&mc.objectMouseOver.entityHit instanceof EntityLivingBase?(EntityLivingBase)mc.objectMouseOver.entityHit:null;
   if(f("triggerbot").enabled()&&weapon(f("triggerbot"))&&pointed!=null&&valid(pointed,f("triggerbot").number("range"),360)){target=pointed;attack(target,f("triggerbot").number("cps"));return;}
   if(f("autoclicker").enabled()&&Mouse.isButtonDown(0)&&weapon(f("autoclicker"))&&(mc.objectMouseOver==null||mc.objectMouseOver.typeOfHit!=MovingObjectPosition.MovingObjectType.BLOCK)){
-   if(pointed!=null){if(valid(pointed,mc.playerController.getBlockReachDistance(),360))attack(pointed,f("autoclicker").number("cps"));}else if(ready(f("autoclicker").number("cps")))mc.thePlayer.swingItem();
+   if(clicked!=null){if(autoclickTarget(clicked,mc.thePlayer)&&mc.thePlayer.getDistanceToEntity(clicked)<=mc.playerController.getBlockReachDistance()&&mc.thePlayer.canEntityBeSeen(clicked))attack(clicked,f("autoclicker").number("cps"));}else if(ready(f("autoclicker").number("cps")))mc.thePlayer.swingItem();
   }
+ }
+ // Manual crosshair targeting must not inherit KillAura's hostile/animal filters.
+ static boolean autoclickTarget(Entity hit,EntityLivingBase player){
+  if(hit instanceof EntityDragonPart)hit=((EntityDragonPart)hit).entityDragonObj instanceof EntityLivingBase?(EntityLivingBase)((EntityDragonPart)hit).entityDragonObj:null;
+  EntityLivingBase entity=hit instanceof EntityLivingBase?(EntityLivingBase)hit:null;
+  return entity!=null&&entity!=player&&!entity.isDead&&entity.getHealth()>0&&!(entity instanceof EntityArmorStand)&&(!(entity instanceof EntityPlayer)||!((EntityPlayer)entity).isSpectator());
  }
  private boolean weapon(Feature feature){if(!feature.flag("weapon"))return true;ItemStack item=mc.thePlayer.getHeldItem();return item!=null&&(item.getItem() instanceof ItemSword||item.getItem() instanceof ItemAxe);}
  public boolean selectedType(EntityLivingBase entity,Feature feature){
@@ -80,7 +88,7 @@ public final class Engine {
   mc.thePlayer.rotationPitch=MathHelper.clamp_float(mc.thePlayer.rotationPitch+MathHelper.clamp_float(pitch-mc.thePlayer.rotationPitch,-maximum,maximum),-90,90);
  }
  private boolean ready(double cps){return attackClock.ready(System.nanoTime(),cps);}
- private void attack(EntityLivingBase e,double cps){if(ready(cps)){mc.thePlayer.swingItem();mc.playerController.attackEntity(mc.thePlayer,e);}}
+ private void attack(Entity e,double cps){if(ready(cps)){mc.thePlayer.swingItem();mc.playerController.attackEntity(mc.thePlayer,e);}}
  private void utilities(){
   if(f("autoeat").enabled())eat();else stopEating();if(foodSlot>=0)return;
   if(f("autotool").enabled()&&Mouse.isButtonDown(0)&&mc.objectMouseOver!=null&&mc.objectMouseOver.typeOfHit==MovingObjectPosition.MovingObjectType.BLOCK){

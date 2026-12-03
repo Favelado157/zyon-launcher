@@ -13,7 +13,7 @@ public final class Catalog {
    bool("players","Jogadores",true),bool("mobs","Monstros",false),bool("animals","Animais",false),bool("invisible","Invisiveis",false),
    bool("walls","Atraves de paredes",false),bool("rotate","Virar para o alvo",true),bool("weapon","Exigir espada ou machado",true),choice("sort","Prioridade",0,"Distancia","Vida"));
   add(fs,"triggerbot","TriggerBot","Ataca a entidade na mira. Usa os filtros do KillAura.",CHEAT,number("cps","Ataques / segundo",8,1,20,1),number("range","Alcance",3,1,6,.1),bool("weapon","Exigir arma",true));
-  add(fs,"autoclicker","AutoClicker","Repete ataques ao segurar o botao esquerdo, sem minerar. Usa os filtros de alvo do KillAura.",CHEAT,number("cps","Cliques / segundo",10,1,20,1),bool("weapon","Exigir arma",true));
+  add(fs,"autoclicker","AutoClicker","Repete ataques no alvo da mira ao segurar o botao esquerdo. Funciona em todos os mobs, incluindo golems, e jogadores, no alcance normal. Nao depende dos filtros do KillAura.",CHEAT,number("cps","Cliques / segundo",10,1,20,1),bool("weapon","Exigir arma",true));
   add(fs,"aimassist","AimAssist","Ajusta a mira ao segurar o botao esquerdo. Usa os filtros de alvo do KillAura.",CHEAT,number("range","Alcance",4,1,6,.1),number("fov","Campo de visao",60,5,180,5),number("turn","Graus / tick",4,.5,20,.5),bool("weapon","Exigir arma",true));
   add(fs,"autosprint","AutoSprint","Mantem a corrida ao andar.",CHEAT,bool("omni","Todas as direcoes",false));
   add(fs,"fly","Fly","Espaco sobe, agachar desce.",CHEAT,number("speed","Velocidade horizontal",.5,.1,2,.05),number("vertical","Velocidade vertical",.35,.1,1.5,.05));
