@@ -1,7 +1,7 @@
 {
   "file": "zyon-client-1.8.9-2.0.0.jar",
-  "sha256": "1ccc39bb9a1b770bfdd91604ddccbfcbcfef8e689f4a15928444fdc8c074ffc5",
-  "modules": 36,
+  "sha256": "15a99e132b0ddb4b92b67fe50290dcc4e630bee776b4547f1b66f643eaebb83e",
+  "modules": 37,
   "minecraft": "1.8.9",
   "engine": "zyon-vanilla-1",
   "entrypoint": "dev.zyon.platform.Main",

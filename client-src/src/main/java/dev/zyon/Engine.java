@@ -62,17 +62,27 @@ public final class Engine {
   target=null;
   if(f("killaura").enabled()&&focusMode()){
    EntityPlayer focused=focusedPlayer();target=focused;
-   if(focused!=null&&weapon(f("killaura"))&&valid(focused,f("killaura").number("range"),f("killaura").number("fov"),false)){if(f("killaura").flag("rotate"))aim(focused,180);attack(focused,f("killaura").number("cps"));}
+   if(focused!=null){if(weapon(f("killaura"))&&valid(focused,f("killaura").number("range"),f("killaura").number("fov"),false)){if(f("killaura").flag("rotate"))aim(focused,180);attack(focused,auraCps(focused));}else autoClick(focused);}
+   else if(playerLock.id()==null)autoClick(); // A held manual click can acquire the first player instead of being swallowed.
    return;
   }
-  if(f("killaura").enabled()&&weapon(f("killaura"))){target=findTarget(f("killaura").number("range"),f("killaura").number("fov"));if(target!=null){if(f("killaura").flag("rotate"))aim(target,180);attack(target,f("killaura").number("cps"));return;}}
+  if(f("killaura").enabled()&&weapon(f("killaura"))){target=findTarget(f("killaura").number("range"),f("killaura").number("fov"));if(target!=null){if(f("killaura").flag("rotate"))aim(target,180);attack(target,auraCps(target));return;}}
   if(f("aimassist").enabled()&&Mouse.isButtonDown(0)&&weapon(f("aimassist"))){EntityLivingBase t=findTarget(f("aimassist").number("range"),f("aimassist").number("fov"));if(t!=null)aim(t,(float)f("aimassist").number("turn"));}
-  Entity clicked=mc.objectMouseOver==null?null:mc.objectMouseOver.entityHit;
   EntityLivingBase pointed=mc.objectMouseOver!=null&&mc.objectMouseOver.entityHit instanceof EntityLivingBase?(EntityLivingBase)mc.objectMouseOver.entityHit:null;
   if(f("triggerbot").enabled()&&weapon(f("triggerbot"))&&pointed!=null&&valid(pointed,f("triggerbot").number("range"),360)){target=pointed;attack(target,f("triggerbot").number("cps"));return;}
-  if(f("autoclicker").enabled()&&Mouse.isButtonDown(0)&&weapon(f("autoclicker"))&&(mc.objectMouseOver==null||mc.objectMouseOver.typeOfHit!=MovingObjectPosition.MovingObjectType.BLOCK)){
-   if(clicked!=null){if(autoclickTarget(clicked,mc.thePlayer)&&mc.thePlayer.getDistanceToEntity(clicked)<=mc.playerController.getBlockReachDistance()&&mc.thePlayer.canEntityBeSeen(clicked))attack(clicked,f("autoclicker").number("cps"));}else if(ready(f("autoclicker").number("cps")))mc.thePlayer.swingItem();
-  }
+  autoClick();
+ }
+ private double auraCps(EntityLivingBase selected){
+  boolean click=f("autoclicker").enabled()&&Mouse.isButtonDown(0)&&weapon(f("autoclicker"))&&mc.objectMouseOver!=null&&mc.objectMouseOver.entityHit==selected&&mc.thePlayer.canEntityBeSeen(selected)&&mc.thePlayer.getDistanceToEntity(selected)<=mc.playerController.getBlockReachDistance();
+  return CombatFlow.rate(f("killaura").number("cps"),f("autoclicker").number("cps"),click);
+ }
+ private void autoClick(){autoClick(null);}
+ private void autoClick(Entity onlyTarget){
+  if(!f("autoclicker").enabled()||!Mouse.isButtonDown(0)||!weapon(f("autoclicker"))||(mc.objectMouseOver!=null&&mc.objectMouseOver.typeOfHit==MovingObjectPosition.MovingObjectType.BLOCK))return;
+  Entity clicked=mc.objectMouseOver==null?null:mc.objectMouseOver.entityHit;
+  if(onlyTarget!=null&&clicked!=onlyTarget)return;
+  if(clicked!=null){if(autoclickTarget(clicked,mc.thePlayer)&&mc.thePlayer.getDistanceToEntity(clicked)<=mc.playerController.getBlockReachDistance()&&mc.thePlayer.canEntityBeSeen(clicked))attack(clicked,f("autoclicker").number("cps"),true);}
+  else if(ready(f("autoclicker").number("cps")))mc.thePlayer.swingItem();
  }
  private boolean focusMode(){return f("killaura").setting("targetMode").integer()==1;}
  private void clearFocus(){playerLock.clear();lockedPlayer=null;target=null;}
@@ -122,7 +132,8 @@ public final class Engine {
   mc.thePlayer.rotationPitch=MathHelper.clamp_float(mc.thePlayer.rotationPitch+MathHelper.clamp_float(pitch-mc.thePlayer.rotationPitch,-maximum,maximum),-90,90);
  }
  private boolean ready(double cps){return attackClock.ready(System.nanoTime(),cps);}
- private void attack(Entity e,double cps){if(ready(cps)){mc.thePlayer.swingItem();automaticAttack=true;try{mc.playerController.attackEntity(mc.thePlayer,e);}finally{automaticAttack=false;}}}
+ private void attack(Entity e,double cps){attack(e,cps,false);}
+ private void attack(Entity e,double cps,boolean userClick){if(ready(cps)){if(userClick)manualAttack(mc.thePlayer,e);mc.thePlayer.swingItem();automaticAttack=true;try{mc.playerController.attackEntity(mc.thePlayer,e);}finally{automaticAttack=false;}}}
  private void utilities(){
   if(f("autoeat").enabled())eat();else stopEating();if(foodSlot>=0)return;
   if(f("autotool").enabled()&&Mouse.isButtonDown(0)&&mc.objectMouseOver!=null&&mc.objectMouseOver.typeOfHit==MovingObjectPosition.MovingObjectType.BLOCK){

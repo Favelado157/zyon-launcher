@@ -1,15 +1,13 @@
-Zyon Launcher {{VERSION}} adiciona foco no primeiro jogador atingido manualmente e um círculo ao redor do alvo do KillAura.
+Zyon Launcher {{VERSION}} corrige a combinação KillAura + AutoClicker e adiciona o widget “Efeitos ativos” ao HUD.
 
-No HUD, abra KillAura e use “Selecao de alvo: Primeiro jogador atingido” (padrão). Depois de ativar, acerte manualmente o jogador desejado: o KillAura mantém esse jogador marcado e não troca para outro ao mirar ou acertar alguém diferente. Se o alvo sair do alcance, do campo de visão ou da área carregada, os ataques pausam sem escolher outro jogador.
+O AutoClicker deixa de ser bloqueado enquanto o KillAura espera pelo primeiro jogador atingido. Segurar o botão esquerdo sobre um jogador permite iniciar esse primeiro ataque e marcar o foco. Depois de marcado, o foco continua no mesmo jogador, inclusive se ele sair da área carregada; não passa a atacar outra pessoa automaticamente. Quando ambos os módulos podem atacar o mesmo alvo, compartilham um único relógio e usam a maior taxa configurada, sem somar ataques duplicados. Cada módulo continua respeitando sua configuração de arma.
 
-O foco é liberado quando a morte do alvo é recebida pelo cliente, quando você morre, ao desligar o KillAura ou ao trocar de mundo. Se o jogador desaparecer sem uma informação de morte, o foco é mantido; desligue e ligue o KillAura para escolher outro alvo.
+Como usar: o AutoClicker precisa que você segure o botão esquerdo. Se “Exigir arma” estiver ligado, equipe espada ou machado, ou desligue essa opção para usar a mão vazia. No modo “Primeiro jogador atingido”, o KillAura espera o primeiro ataque; o modo “Automatico” continua disponível.
 
-A opção “Circulo no alvo” mostra um anel na cor do tema ao redor dos pés do jogador marcado, mesmo com ESP e Tracers desligados. O círculo acompanha a movimentação e respeita a profundidade do cenário. A seleção automática anterior continua disponível no modo “Automatico”.
-
-O foco manual mantém os limites configurados de alcance, ataques por segundo, arma, invisibilidade, paredes e campo de visão. Os filtros de categorias e prioridade são usados pelo modo automático.
+No menu HUD, ative “Efeitos ativos” para listar os efeitos que o jogo/servidor informa, incluindo regeneração, absorção e resistência ao fogo de maçãs douradas e poções. O widget mostra nome, nível e tempo restante, desaparece quando não há efeitos e pode ser arrastado no editor. Permite configurar ícones, nível, tempo, cor e transparência.
 
 Para atualizar, feche o jogo e o launcher e instale Zyon-Launcher-Setup-{{VERSION}}.exe ou use o canal de atualizações do Zyon.
 
-Verificação: 83 testes Java e 25 testes do launcher aprovados. Inclui a integração do ataque manual no Minecraft e a retenção da identidade do alvo. A aparência do círculo e o combate não foram testados manualmente em jogo nesta alteração.
+Verificação: 87 testes Java e 25 testes do launcher aprovados. Incluem o relógio compartilhado de ataques, efeitos ativos/expirados, duração máxima e limites do widget em telas pequenas. Combate em servidor e renderização do HUD não foram testados manualmente nesta alteração.
 
 Aplicativo independente de terceiros, sem afiliação à Mojang ou Microsoft.
