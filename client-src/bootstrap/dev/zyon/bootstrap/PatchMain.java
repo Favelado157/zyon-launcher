@@ -18,7 +18,7 @@ public final class PatchMain {
   };
   Path out=Paths.get(args[1]),temp=out.resolveSibling(out.getFileName()+".preparing");Files.createDirectories(out.toAbsolutePath().getParent());Set<String> hooks=new TreeSet<String>();
   try(JarOutputStream jar=new JarOutputStream(Files.newOutputStream(temp))){for(Map.Entry<String,byte[]> e:data.entrySet()){String name=e.getKey();byte[] bytes=e.getValue();if(name.endsWith(".class")){ClassNode node=new ClassNode();new ClassReader(bytes).accept(new ClassRemapper(node,remap),0);patch(node,hooks);ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);node.accept(writer);bytes=writer.toByteArray();name=node.name+".class";}JarEntry entry=new JarEntry(name);entry.setTime(0);jar.putNextEntry(entry);jar.write(bytes);jar.closeEntry();}}
-  for(String required:Arrays.asList("resources","gui","tick","keyboard","mouse","overlay","fov","player","names","highlight","drawGui","guiInit","guiMouse","guiAction","chat","brand","worldLast","cape","citArmor","citItem","citAtlas","citResource","connectError"))if(!hooks.contains(required)){Files.deleteIfExists(temp);throw new IOException("Missing vanilla integration: "+required+" / "+hooks);}
+  for(String required:Arrays.asList("resources","gui","tick","keyboard","mouse","overlay","fov","player","names","highlight","drawGui","guiInit","guiMouse","guiAction","chat","brand","worldLast","cape","citArmor","citItem","citAtlas","citResource","connectError","manualAttack"))if(!hooks.contains(required)){Files.deleteIfExists(temp);throw new IOException("Missing vanilla integration: "+required+" / "+hooks);}
   Files.move(temp,out,StandardCopyOption.REPLACE_EXISTING);System.out.println("ZYON_ENGINE_PREPARED "+hooks);
  }
  static byte[] read(InputStream in)throws IOException{try(InputStream s=in;ByteArrayOutputStream b=new ByteArrayOutputStream()){byte[] data=new byte[16384];int n;while((n=s.read(data))!=-1)b.write(data,0,n);return b.toByteArray();}}
@@ -31,6 +31,16 @@ public final class PatchMain {
   c.access=relocatedAccess(c.access);for(FieldNode field:c.fields)field.access=relocatedAccess(field.access);
   for(MethodNode method:c.methods)if(!method.name.equals("<clinit>"))method.access=(method.access&Opcodes.ACC_PROTECTED)!=0?method.access:relocatedAccess(method.access);
   for(MethodNode m:c.methods){String n=c.name,name=m.name,d=m.desc;
+  if(n.equals("net/minecraft/client/Minecraft")&&name.equals("clickMouse")){
+   for(AbstractInsnNode instruction:m.instructions.toArray())if(instruction instanceof MethodInsnNode){
+    MethodInsnNode call=(MethodInsnNode)instruction;
+    if(call.owner.equals("net/minecraft/client/multiplayer/PlayerControllerMP")&&call.name.equals("attackEntity")){
+     // DUP2 retains the original (controller, player, entity) arguments. Only the
+     // vanilla manual click path emits this hook; Engine attacks never enter it.
+     InsnList x=new InsnList();x.add(new InsnNode(Opcodes.DUP2));x.add(call("manualAttack","(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)V"));m.instructions.insertBefore(instruction,x);seen.add("manualAttack");
+    }
+   }
+  }
   if(n.equals("net/minecraft/client/multiplayer/GuiConnecting$1")&&name.equals("run")){
    LabelNode start=new LabelNode(),end=new LabelNode(),handler=new LabelNode();m.instructions.insert(start);m.instructions.add(end);m.instructions.add(handler);m.instructions.add(new FrameNode(Opcodes.F_FULL,1,new Object[]{c.name},1,new Object[]{"java/lang/LinkageError"}));m.instructions.add(call("connectionFault","(Ljava/lang/Throwable;)V"));m.instructions.add(new InsnNode(Opcodes.RETURN));m.tryCatchBlocks.add(new TryCatchBlockNode(start,end,handler,"java/lang/LinkageError"));seen.add("connectError");
   }

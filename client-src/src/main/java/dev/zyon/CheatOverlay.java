@@ -11,11 +11,25 @@ public final class CheatOverlay {
  public CheatOverlay(Zyon client,Engine engine){this.client=client;this.engine=engine;}private Feature f(String id){return client.feature(id);}
  private void text(String value,int x,int y,int color){mc.fontRendererObj.drawStringWithShadow(value,x,y,color);}
  public void world(float partial){
-  if(mc.thePlayer==null||mc.theWorld==null||mc.gameSettings.hideGUI||(!f("esp").enabled()&&!f("tracers").enabled()))return;
+  if(mc.thePlayer==null||mc.theWorld==null||mc.gameSettings.hideGUI)return;
+  EntityLivingBase marked=engine.circleTarget();
+  boolean circle=f("killaura").enabled()&&f("killaura").flag("circle")&&marked!=null&&!marked.isDead&&marked.getHealth()>0;
+  if(!f("esp").enabled()&&!f("tracers").enabled()&&!circle)return;
   GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);GL11.glPushMatrix();try{
    GL11.glDisable(GL11.GL_TEXTURE_2D);GL11.glDisable(GL11.GL_LIGHTING);GL11.glDisable(GL11.GL_ALPHA_TEST);GL11.glEnable(GL11.GL_BLEND);GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);GL11.glDepthMask(false);GL11.glEnable(GL11.GL_LINE_SMOOTH);
    if(f("esp").enabled())entities(f("esp"),partial,true);if(f("tracers").enabled())entities(f("tracers"),partial,false);
+   if(circle)targetCircle(marked,partial);
   }finally{GL11.glPopMatrix();GL11.glPopAttrib();}
+ }
+ private void targetCircle(EntityLivingBase entity,float partial){
+  // World-space ring: restore depth after ESP/tracers and preserve all GL state.
+  GL11.glEnable(GL11.GL_DEPTH_TEST);GL11.glLineWidth(2f);
+  int color=client.accent();GL11.glColor4f(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,.95f);
+  double x=lerp(entity.lastTickPosX,entity.posX,partial)-mc.getRenderManager().viewerPosX;
+  double y=lerp(entity.lastTickPosY,entity.posY,partial)-mc.getRenderManager().viewerPosY+.04;
+  double z=lerp(entity.lastTickPosZ,entity.posZ,partial)-mc.getRenderManager().viewerPosZ;
+  double radius=Math.max(.5,entity.width*.5+.2);
+  GL11.glBegin(GL11.GL_LINE_LOOP);try{for(int i=0;i<64;i++){double angle=2*Math.PI*i/64;GL11.glVertex3d(x+Math.cos(angle)*radius,y,z+Math.sin(angle)*radius);}}finally{GL11.glEnd();}
  }
  private double lerp(double a,double b,float p){return a+(b-a)*p;}
  private void entities(Feature feature,float partial,boolean boxes){

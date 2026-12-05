@@ -8,10 +8,10 @@ public final class Catalog {
  private static void widget(Feature f,int x,int y){f.settings.add(number("x","Posicao X (%)",x,0,100,.1));f.settings.add(number("y","Posicao Y (%)",y,0,100,.1));f.settings.add(number("scale","Tamanho",1,.5,2,.1));f.settings.add(choice("alignX","Alinhamento horizontal",0,"Automatico","Esquerda","Centro","Direita"));f.settings.add(choice("alignY","Alinhamento vertical",0,"Automatico","Topo","Centro","Base"));}
  public static boolean widget(Feature f){return Arrays.asList("keystrokes","fps","mainhand","helmet","chestplate","leggings","boots").contains(f.id);}
  public static void register(List<Feature> fs){
-  add(fs,"killaura","KillAura","Ataca um alvo no alcance e campo de visao. Configure tipos de alvo, prioridade e ataques por segundo.",CHEAT,
-   number("range","Alcance",3,1,6,.1),number("cps","Ataques / segundo",8,1,20,1),number("fov","Campo de visao",120,10,360,5),
+  add(fs,"killaura","KillAura","No modo Focar jogador, aguarda seu primeiro ataque manual e mantem esse jogador ate ele ou voce morrer. Fora do alcance, pausa sem trocar de alvo. O modo Automatico preserva os filtros e a prioridade.",CHEAT,
+   choice("targetMode","Selecao de alvo",1,"Automatico","Primeiro jogador atingido"),number("range","Alcance",3,1,6,.1),number("cps","Ataques / segundo",8,1,20,1),number("fov","Campo de visao",120,10,360,5),
    bool("players","Jogadores",true),bool("mobs","Monstros",false),bool("animals","Animais",false),bool("invisible","Invisiveis",false),
-   bool("walls","Atraves de paredes",false),bool("rotate","Virar para o alvo",true),bool("weapon","Exigir espada ou machado",true),choice("sort","Prioridade",0,"Distancia","Vida"));
+   bool("circle","Circulo no alvo",true),bool("walls","Atraves de paredes",false),bool("rotate","Virar para o alvo",true),bool("weapon","Exigir espada ou machado",true),choice("sort","Prioridade",0,"Distancia","Vida"));
   add(fs,"triggerbot","TriggerBot","Ataca a entidade na mira. Usa os filtros do KillAura.",CHEAT,number("cps","Ataques / segundo",8,1,20,1),number("range","Alcance",3,1,6,.1),bool("weapon","Exigir arma",true));
   add(fs,"autoclicker","AutoClicker","Repete ataques no alvo da mira ao segurar o botao esquerdo. Funciona em todos os mobs, incluindo golems, e jogadores, no alcance normal. Nao depende dos filtros do KillAura.",CHEAT,number("cps","Cliques / segundo",10,1,20,1),bool("weapon","Exigir arma",true));
   add(fs,"aimassist","AimAssist","Ajusta a mira ao segurar o botao esquerdo. Usa os filtros de alvo do KillAura.",CHEAT,number("range","Alcance",4,1,6,.1),number("fov","Campo de visao",60,5,180,5),number("turn","Graus / tick",4,.5,20,.5),bool("weapon","Exigir arma",true));

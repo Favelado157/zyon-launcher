@@ -18,13 +18,15 @@ import dev.zyon.platform.ReflectionHelper;
 import org.lwjgl.input.*;
 import org.lwjgl.opengl.Display;
 import java.lang.reflect.Field;
+import net.minecraft.client.multiplayer.WorldClient;
 public final class Engine {
  private final Minecraft mc=Minecraft.getMinecraft();private final Zyon client;private final CheatOverlay overlay;
- public EntityLivingBase target;private EntityPlayerSP previous;private Float step;private final AttackClock attackClock=new AttackClock();
+ public EntityLivingBase target;private EntityPlayerSP previous;private WorldClient previousWorld;private EntityPlayer lockedPlayer;private final PlayerTargetLock playerLock=new PlayerTargetLock();private boolean automaticAttack;private Float step;private final AttackClock attackClock=new AttackClock();
  private int toolSlot=-1,foodSlot=-1;private boolean ownsSneak,ownsUse,placeAttempted;private Field placeDelay;
  public Engine(Zyon client){this.client=client;overlay=new CheatOverlay(client,this);}private Feature f(String id){return client.feature(id);}
  public void changed(Feature feature,boolean enabled){
   String id=feature.id;
+  if(id.equals("killaura")){clearFocus();attackClock.reset();}
   if(enabled)return;
   if(id.equals("step"))restoreStep();if(id.equals("safewalk"))releaseSneak();if(id.equals("autoeat"))stopEating();if(id.equals("autotool"))restoreTool();
   if(id.equals("autosprint")&&mc.thePlayer!=null)mc.thePlayer.setSprinting(false);
@@ -33,8 +35,11 @@ public final class Engine {
  @SubscribeEvent public void tick(TickEvent.ClientTickEvent event){
   if(event.phase!=TickEvent.Phase.END)return;
   if(client.requestMenu&&mc.currentScreen==null){client.requestMenu=false;mc.displayGuiScreen(new ClickGui(client));}
-  if(mc.thePlayer!=previous){restoreStep();stopEating();restoreTool();releaseSneak();previous=mc.thePlayer;target=null;attackClock.reset();}
+  if(mc.thePlayer!=previous||mc.theWorld!=previousWorld){restoreStep();stopEating();restoreTool();releaseSneak();previous=mc.thePlayer;previousWorld=mc.theWorld;clearFocus();target=null;attackClock.reset();}
   if(mc.thePlayer==null||mc.theWorld==null)return;
+  if(mc.thePlayer.isDead||mc.thePlayer.getHealth()<=0||mc.thePlayer.isSpectator())clearFocus();
+  if(!f("killaura").enabled()||!focusMode())clearFocus();
+  if(lockedPlayer!=null&&(lockedPlayer.getHealth()<=0||(lockedPlayer.isDead&&mc.theWorld.playerEntities.contains(lockedPlayer)))){playerLock.died(lockedPlayer.getUniqueID());lockedPlayer=null;}
   if(mc.currentScreen!=null||!mc.inGameHasFocus||!Display.isActive()||mc.thePlayer.isDead||mc.thePlayer.isSpectator()||mc.isGamePaused()){target=null;stopEating();restoreTool();releaseSneak();return;}
   movement();utilities();if(foodSlot>=0||mc.thePlayer.isUsingItem()){target=null;return;}combat();
  }
@@ -55,6 +60,11 @@ public final class Engine {
  private void horizontal(double speed){EntityPlayerSP p=mc.thePlayer;double a=p.movementInput.moveForward,b=p.movementInput.moveStrafe,len=Math.sqrt(a*a+b*b),yaw=Math.toRadians(p.rotationYaw);if(len<.001){p.motionX=p.motionZ=0;return;}p.motionX=(b*Math.cos(yaw)-a*Math.sin(yaw))/len*speed;p.motionZ=(a*Math.cos(yaw)+b*Math.sin(yaw))/len*speed;}
  private void combat(){
   target=null;
+  if(f("killaura").enabled()&&focusMode()){
+   EntityPlayer focused=focusedPlayer();target=focused;
+   if(focused!=null&&weapon(f("killaura"))&&valid(focused,f("killaura").number("range"),f("killaura").number("fov"),false)){if(f("killaura").flag("rotate"))aim(focused,180);attack(focused,f("killaura").number("cps"));}
+   return;
+  }
   if(f("killaura").enabled()&&weapon(f("killaura"))){target=findTarget(f("killaura").number("range"),f("killaura").number("fov"));if(target!=null){if(f("killaura").flag("rotate"))aim(target,180);attack(target,f("killaura").number("cps"));return;}}
   if(f("aimassist").enabled()&&Mouse.isButtonDown(0)&&weapon(f("aimassist"))){EntityLivingBase t=findTarget(f("aimassist").number("range"),f("aimassist").number("fov"));if(t!=null)aim(t,(float)f("aimassist").number("turn"));}
   Entity clicked=mc.objectMouseOver==null?null:mc.objectMouseOver.entityHit;
@@ -63,6 +73,29 @@ public final class Engine {
   if(f("autoclicker").enabled()&&Mouse.isButtonDown(0)&&weapon(f("autoclicker"))&&(mc.objectMouseOver==null||mc.objectMouseOver.typeOfHit!=MovingObjectPosition.MovingObjectType.BLOCK)){
    if(clicked!=null){if(autoclickTarget(clicked,mc.thePlayer)&&mc.thePlayer.getDistanceToEntity(clicked)<=mc.playerController.getBlockReachDistance()&&mc.thePlayer.canEntityBeSeen(clicked))attack(clicked,f("autoclicker").number("cps"));}else if(ready(f("autoclicker").number("cps")))mc.thePlayer.swingItem();
   }
+ }
+ private boolean focusMode(){return f("killaura").setting("targetMode").integer()==1;}
+ private void clearFocus(){playerLock.clear();lockedPlayer=null;target=null;}
+ public void manualAttack(EntityPlayer attacker,Entity hit){
+  if(automaticAttack||attacker!=mc.thePlayer||mc.theWorld==null||!f("killaura").enabled()||!focusMode()||attacker.isDead||attacker.getHealth()<=0||attacker.isSpectator()||!(hit instanceof EntityPlayer))return;
+  EntityPlayer player=(EntityPlayer)hit;
+  if(player==attacker||player.isDead||player.getHealth()<=0||player.isSpectator())return;
+  playerLock.manualHit(player.getUniqueID());
+  if(player.getUniqueID().equals(playerLock.id())){lockedPlayer=player;target=player;}
+ }
+ private EntityPlayer focusedPlayer(){
+  if(playerLock.id()==null)return null;
+  // Absence from the loaded world suspends attacks without selecting somebody else.
+  for(EntityPlayer player:mc.theWorld.playerEntities)if(playerLock.id().equals(player.getUniqueID())){
+   lockedPlayer=player;
+   if(player.isDead||player.getHealth()<=0){clearFocus();return null;}
+   return player.isSpectator()?null:player;
+  }
+  return null;
+ }
+ public EntityLivingBase circleTarget(){
+  if(mc.thePlayer==null||mc.theWorld==null||mc.theWorld!=previousWorld||mc.thePlayer.isDead||mc.thePlayer.getHealth()<=0||!f("killaura").enabled())return null;
+  return focusMode()?focusedPlayer():target;
  }
  // Manual crosshair targeting must not inherit KillAura's hostile/animal filters.
  static boolean autoclickTarget(Entity hit,EntityLivingBase player){
@@ -76,8 +109,9 @@ public final class Engine {
   if(entity instanceof EntityPlayer)return feature.flag("players")&&!((EntityPlayer)entity).isSpectator();
   if(entity instanceof IMob)return feature.flag("mobs");return entity instanceof EntityAnimal&&feature.flag("animals");
  }
- private boolean valid(EntityLivingBase e,double range,double fov){
-  Feature a=f("killaura");if(!selectedType(e,a)||(!a.flag("invisible")&&e.isInvisible())||mc.thePlayer.getDistanceToEntity(e)>range||(!a.flag("walls")&&!mc.thePlayer.canEntityBeSeen(e)))return false;
+ private boolean valid(EntityLivingBase e,double range,double fov){return valid(e,range,fov,true);}
+ private boolean valid(EntityLivingBase e,double range,double fov,boolean automaticFilters){
+  Feature a=f("killaura");if((automaticFilters&&!selectedType(e,a))||(!a.flag("invisible")&&e.isInvisible())||mc.thePlayer.getDistanceToEntity(e)>range||(!a.flag("walls")&&!mc.thePlayer.canEntityBeSeen(e)))return false;
   if(fov>=360)return true;float yaw=(float)Math.toDegrees(Math.atan2(e.posZ-mc.thePlayer.posZ,e.posX-mc.thePlayer.posX))-90;return Math.abs(MathHelper.wrapAngleTo180_float(yaw-mc.thePlayer.rotationYaw))<=fov/2;
  }
  private EntityLivingBase findTarget(double range,double fov){EntityLivingBase best=null;double score=Double.MAX_VALUE;for(Entity e:mc.theWorld.loadedEntityList)if(e instanceof EntityLivingBase){EntityLivingBase living=(EntityLivingBase)e;if(!valid(living,range,fov))continue;double n=f("killaura").setting("sort").integer()==1?living.getHealth():mc.thePlayer.getDistanceSqToEntity(living);if(n<score){best=living;score=n;}}return best;}
@@ -88,7 +122,7 @@ public final class Engine {
   mc.thePlayer.rotationPitch=MathHelper.clamp_float(mc.thePlayer.rotationPitch+MathHelper.clamp_float(pitch-mc.thePlayer.rotationPitch,-maximum,maximum),-90,90);
  }
  private boolean ready(double cps){return attackClock.ready(System.nanoTime(),cps);}
- private void attack(Entity e,double cps){if(ready(cps)){mc.thePlayer.swingItem();mc.playerController.attackEntity(mc.thePlayer,e);}}
+ private void attack(Entity e,double cps){if(ready(cps)){mc.thePlayer.swingItem();automaticAttack=true;try{mc.playerController.attackEntity(mc.thePlayer,e);}finally{automaticAttack=false;}}}
  private void utilities(){
   if(f("autoeat").enabled())eat();else stopEating();if(foodSlot>=0)return;
   if(f("autotool").enabled()&&Mouse.isButtonDown(0)&&mc.objectMouseOver!=null&&mc.objectMouseOver.typeOfHit==MovingObjectPosition.MovingObjectType.BLOCK){

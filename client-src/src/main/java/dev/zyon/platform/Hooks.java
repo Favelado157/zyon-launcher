@@ -8,6 +8,7 @@ public final class Hooks {
  public static void resources(){if(added)return;try{File file=new File(Hooks.class.getProtectionDomain().getCodeSource().getLocation().toURI());List<IResourcePack> packs=(List<IResourcePack>)ReflectionHelper.findField(Minecraft.class,"defaultResourcePacks").get(mc());packs.add(file.isDirectory()?new FolderResourcePack(file):new FileResourcePack(file));added=true;}catch(Exception e){throw new RuntimeException("Zyon resources unavailable",e);}}
  private static void ensure(){if(initialized)return;initialized=true;try{new Zyon().init();System.out.println("ZYON_CLIENT_ENGINE_READY vanilla-1.8.9");}catch(Throwable e){initialized=false;throw new RuntimeException("Zyon initialization failed",e);}}
  public static GuiScreen guiOpen(GuiScreen screen){if(screen==null&&mc().theWorld==null)screen=new GuiMainMenu();if(screen instanceof GuiMainMenu)ensure();if(!initialized)return screen;return Platform.EVENTS.post(new GuiOpenEvent(screen)).gui;}
+ public static void manualAttack(EntityPlayer player,Entity target){if(initialized&&Zyon.instance.engine!=null)Zyon.instance.engine.manualAttack(player,target);}
  public static void tickStart(){if(initialized)Platform.EVENTS.post(new TickEvent.ClientTickEvent(TickEvent.Phase.START));}
  public static void tickEnd(){if(initialized){ClientPresence.tick();Platform.EVENTS.post(new TickEvent.ClientTickEvent(TickEvent.Phase.END));}}
  public static void renderStart(){if(initialized)Platform.EVENTS.post(new TickEvent.RenderTickEvent(TickEvent.Phase.START));}
