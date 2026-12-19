@@ -128,3 +128,39 @@ async function chooseVersion(key){if(operation||current?.busy||current?.running)
 $('versionPicker').addEventListener('click',()=>{const open=$('versionPanel').classList.contains('hidden');$('versionPanel').classList.toggle('hidden',!open);$('versionPicker').setAttribute('aria-expanded',String(open));if(open){$('versionSearch').value='';renderVersions();$('versionSearch').focus();loadVersions().catch(()=>{});}});
 $('closeVersionPanel').addEventListener('click',closeVersions);$('versionSearch').addEventListener('input',renderVersions);$('installationsSearch').addEventListener('input',renderVersions);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVersions();});document.addEventListener('click',e=>{if(!e.target.closest('#versionPanel,#versionPicker'))closeVersions();});window.zyon?.onEvent('window-state',applyWindow);
+
+
+// Neve natalina em canvas: limitada a 30 FPS e pausada quando a janela não está visível.
+(function startChristmasSnow(){
+ const canvas=document.getElementById('snowfall');
+ if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches){canvas?.remove();return;}
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx){canvas.remove();return;}
+ let width=0,height=0,ratio=1,flakes=[],raf=0,lastFrame=0,running=false;
+ const random=(min,max)=>min+Math.random()*(max-min);
+ function resize(){
+  const bounds=canvas.getBoundingClientRect();width=bounds.width;height=bounds.height;
+  ratio=Math.min(window.devicePixelRatio||1,1.25);
+  canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const count=Math.min(68,Math.max(28,Math.round(width/20)));
+  flakes=Array.from({length:count},()=>({x:random(0,width),y:random(0,height),r:random(.8,2.8),speed:random(.45,1.45),drift:random(-.22,.22),phase:random(0,Math.PI*2),opacity:random(.22,.62)}));
+ }
+ function draw(now){
+  if(!running)return;
+  raf=requestAnimationFrame(draw);
+  if(now-lastFrame<33)return;
+  lastFrame=now;ctx.clearRect(0,0,width,height);
+  for(const flake of flakes){
+   flake.y+=flake.speed;flake.x+=flake.drift+Math.sin(now*.0007+flake.phase)*.18;
+   if(flake.y>height+flake.r){flake.y=-flake.r;flake.x=random(0,width);}
+   if(flake.x<-flake.r)flake.x=width+flake.r;else if(flake.x>width+flake.r)flake.x=-flake.r;
+   ctx.beginPath();ctx.arc(flake.x,flake.y,flake.r,0,Math.PI*2);
+   ctx.fillStyle='rgba(226,246,255,'+(flake.opacity*(.86+.14*Math.sin(now*.001+flake.phase))+')');ctx.fill();
+  }
+ }
+ function start(){if(running)return;running=true;raf=requestAnimationFrame(draw);}
+ function stop(){running=false;if(raf)cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height);}
+ resize();window.addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());start();
+})();
