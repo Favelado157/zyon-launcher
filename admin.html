@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Painel Admin — Zyon Games Studios</title>
+  <meta name="theme-color" content="#040914">
+
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=zgs-2128">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=zgs-2128">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=zgs-2128">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=zgs-2128">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <canvas id="adminSnowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Tela de Login Admin -->
+  <section id="adminGate" class="admin-gate" aria-label="Login do Painel Administrativo">
+    <div class="gate-card">
+      <img class="gate-logo" src="assets/icon-256.png" alt="Logo Zyon Games Studios">
+      <div class="gate-badge">❄ Acesso Restrito</div>
+      <h1>Painel Admin</h1>
+      <p>Zyon Games Studios · Gerenciamento do Zyon Launcher</p>
+
+      <div id="gateError" class="alert-error hidden" role="alert"></div>
+
+      <form id="adminLoginForm" class="gate-form" autocomplete="off">
+        <div class="form-group">
+          <label for="adminUser">Username</label>
+          <input id="adminUser" type="text" required placeholder="admin" autofocus>
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Senha</label>
+          <div class="pass-wrap">
+            <input id="adminPass" type="password" required placeholder="•••••">
+            <button type="button" class="pass-toggle" id="toggleAdminPass" aria-label="Mostrar senha">Ver</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px">Entrar no Painel</button>
+      </form>
+
+      <div class="gate-note">
+        Ambiente estático (GitHub Pages): as alterações ficam sincronizadas no navegador com o site principal via <code>localStorage</code>.
+      </div>
+      <a class="gate-back" href="index.html">← Voltar para o site público</a>
+    </div>
+  </section>
+
+  <!-- Aplicação Admin Autenticada -->
+  <div id="adminApp" class="admin-app hidden">
+    <div class="mobile-bar">
+      <strong style="font-family:var(--font-display)">Zyon Admin</strong>
+      <button id="mobileMenuBtn" class="btn btn-secondary btn-sm" type="button">Menu</button>
+    </div>
+
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="sb-brand">
+        <img src="assets/icon-192.png" alt="Zyon Games Studios">
+        <div>
+          <strong>Zyon Games</strong>
+          <small>Painel Admin</small>
+        </div>
+      </div>
+
+      <div class="sb-section">Gerenciamento</div>
+      <button class="sb-link active" data-tab="overview" type="button">◈ Visão Geral</button>
+      <button class="sb-link" data-tab="announcements" type="button">✦ Anúncios &amp; Natal</button>
+      <button class="sb-link" data-tab="release" type="button">↓ Versão &amp; Download</button>
+      <button class="sb-link" data-tab="users" type="button">◎ Usuários do Client</button>
+      <button class="sb-link" data-tab="modules" type="button">▦ Módulos &amp; Notas</button>
+      <button class="sb-link" data-tab="appearance" type="button">❄ Tema &amp; Manutenção</button>
+      <button class="sb-link" data-tab="logs" type="button">≡ Logs &amp; Backup</button>
+
+      <div class="sb-footer">
+        <a class="btn btn-secondary btn-sm" href="index.html" target="_blank" rel="noopener">Ver Site Público ↗</a>
+        <button id="adminLogoutBtn" class="btn btn-danger btn-sm" type="button">Sair do Admin</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div>
+          <h1 id="pageTitle">Visão Geral</h1>
+          <p id="pageSubtitle">Resumo em tempo real da Zyon Games Studios.</p>
+        </div>
+        <div class="header-pills">
+          <span class="pill" id="headerVersionPill">v2.1.28</span>
+          <span class="pill ok" id="headerStatusPill">● Site Online</span>
+        </div>
+      </header>
+
+      <!-- TAB: Overview -->
+      <section class="admin-tab" data-panel="overview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span>Contas do Client</span>
+            <strong id="kpiUsers">0</strong>
+            <small id="kpiUsersSub">0 ativas</small>
+          </div>
+          <div class="kpi-card">
+            <span>Downloads Totais</span>
+            <strong id="kpiDownloads">0</strong>
+            <small id="kpiDownloadsSub">EXE + JAR</small>
+          </div>
+          <div class="kpi-card">
+            <span>Avisos Publicados</span>
+            <strong id="kpiAnnouncements">0</strong>
+            <small id="kpiVisits">0 visitas registradas</small>
+          </div>
+          <div class="kpi-card">
+            <span>Módulos Visíveis</span>
+            <strong id="kpiModules">0</strong>
+            <small>Zyon Client 1.8.9</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Controles Rápidos</h2>
+            <p class="sub">Alterações aparecem imediatamente no site principal.</p>
+            <div class="switch-row">
+              <div><strong>Neve Natalina Animada</strong><small>Exibir partículas de neve em azul neon no site.</small></div>
+              <label class="switch"><input type="checkbox" id="quickSnow"><span class="slider"></span></label>
+            </div>
+            <div class="switch-row">
+              <div><strong>Luzes de Natal no Topo</strong><small>Guirlanda luminosa azul neon na barra superior.</small></div>
+              <label class="switch"><input type="checkbox" id="quickLights"><span class="slider"></span></label>
+            </div>
+            <div class="switch-row">
+              <div><strong>Cadastro do Client Aberto</strong><small>Permitir que novos usuários criem contas.</small></div>
+              <label class="switch"><input type="checkbox" id="quickReg"><span class="slider"></span></label>
+            </div>
+            <div class="switch-row">
+              <div><strong>Modo Manutenção</strong><small>Exibe faixa de alerta amarela no topo do site.</small></div>
+              <label class="switch"><input type="checkbox" id="quickMaint"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Atividade Recente</h2>
+            <p class="sub">Últimos eventos registrados no site e no painel.</p>
+            <div id="overviewLogs" class="log-list" style="max-height:260px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Announcements -->
+      <section class="admin-tab hidden" data-panel="announcements">
+        <div class="panel">
+          <h2 id="annFormTitle">Novo Anúncio</h2>
+          <p class="sub">Publique novidades, notas de atualização ou eventos natalinos no mural do site.</p>
+          <form id="annForm">
+            <input type="hidden" id="annEditId">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="annTitle">Título</label>
+                <input id="annTitle" type="text" required placeholder="Ex.: Evento Especial de Natal">
+              </div>
+              <div class="form-group">
+                <label for="annCategory">Categoria</label>
+                <select id="annCategory">
+                  <option value="Natal">Natal</option>
+                  <option value="Atualização">Atualização</option>
+                  <option value="Evento">Evento</option>
+                  <option value="Aviso">Aviso</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="annDate">Data</label>
+                <input id="annDate" type="date" required>
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px">
+                  <input type="checkbox" id="annPinned" style="width:auto">
+                  <span>Fixar este anúncio no topo</span>
+                </label>
+              </div>
+              <div class="form-group full">
+                <label for="annContent">Conteúdo</label>
+                <textarea id="annContent" rows="3" required placeholder="Escreva os detalhes do anúncio…"></textarea>
+              </div>
+            </div>
+            <div class="actions-inline">
+              <button class="btn btn-primary" type="submit" id="annSubmitBtn">Publicar anúncio</button>
+              <button class="btn btn-secondary hidden" type="button" id="annCancelBtn">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Anúncios Publicados</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Título</th><th>Categoria</th><th>Data</th><th>Fixado</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="annTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Release & Download -->
+      <section class="admin-tab hidden" data-panel="release">
+        <div class="panel">
+          <h2>Configuração da Release e Download</h2>
+          <p class="sub">Edite links oficiais, versão exibida, SHA-256 e notas da seção de download.</p>
+          <form id="releaseForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cfgVersion">Versão</label>
+                <input id="cfgVersion" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="cfgReleaseDate">Data da Release</label>
+                <input id="cfgReleaseDate" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="cfgFileName">Nome do Instalador (.exe)</label>
+                <input id="cfgFileName" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="cfgFileSize">Tamanho Exibido</label>
+                <input id="cfgFileSize" type="text" required>
+              </div>
+              <div class="form-group full">
+                <label for="cfgDownloadUrl">URL de Download do Instalador (.exe)</label>
+                <input id="cfgDownloadUrl" type="url" required>
+              </div>
+              <div class="form-group full">
+                <label for="cfgJarUrl">URL de Download do Client 1.8.9 (.jar)</label>
+                <input id="cfgJarUrl" type="url" required>
+              </div>
+              <div class="form-group full">
+                <label for="cfgShaExe">SHA-256 do Instalador</label>
+                <input id="cfgShaExe" type="text" style="font-family:var(--font-mono);font-size:12.5px">
+              </div>
+              <div class="form-group">
+                <label for="cfgDiscord">Convite do Discord</label>
+                <input id="cfgDiscord" type="url" required>
+              </div>
+              <div class="form-group">
+                <label for="cfgReleasePage">Página da Release no GitHub</label>
+                <input id="cfgReleasePage" type="url" required>
+              </div>
+              <div class="form-group full">
+                <label for="cfgReleaseNotes">Resumo das Notas da Versão</label>
+                <textarea id="cfgReleaseNotes" rows="3"></textarea>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Salvar Configurações de Release</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB: Users -->
+      <section class="admin-tab hidden" data-panel="users">
+        <div class="panel">
+          <h2>Adicionar Nova Conta do Client</h2>
+          <form id="adminAddUserForm">
+            <div class="form-grid">
+              <div class="form-group"><label for="newUName">Usuário</label><input id="newUName" required minlength="3"></div>
+              <div class="form-group"><label for="newUNick">Nick Minecraft</label><input id="newUNick" required pattern="[A-Za-z0-9_]{3,16}"></div>
+              <div class="form-group"><label for="newUEmail">E-mail</label><input id="newUEmail" type="email" required></div>
+              <div class="form-group"><label for="newUPass">Senha inicial</label><input id="newUPass" type="text" required minlength="4" value="zyon123"></div>
+              <div class="form-group">
+                <label for="newURole">Cargo</label>
+                <select id="newURole">
+                  <option value="Membro">Membro</option>
+                  <option value="VIP Natal">VIP Natal</option>
+                  <option value="Beta Tester">Beta Tester</option>
+                  <option value="Staff">Staff</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end">
+                <button class="btn btn-primary" type="submit" style="width:100%">Criar Usuário</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <h2 style="margin:0">Contas Cadastradas</h2>
+            <div class="actions-inline">
+              <input id="userSearch" type="search" placeholder="Buscar usuário, nick ou e-mail…">
+              <select id="userStatusFilter">
+                <option value="all">Todos os status</option>
+                <option value="active">Ativos</option>
+                <option value="banned">Suspensos</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Usuário</th><th>Nick MC</th><th>E-mail</th><th>Cargo</th><th>Status</th><th>Downloads</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Modules -->
+      <section class="admin-tab hidden" data-panel="modules">
+        <div class="panel">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin:0">Catálogo de Módulos</h2>
+              <p class="sub" style="margin:4px 0 0">Altere o selo de status, oculte ou adicione uma nota administrativa em qualquer módulo.</p>
+            </div>
+            <input id="adminModSearch" type="search" placeholder="Buscar módulo…">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Módulo</th><th>Categoria</th><th>Status</th><th>Nota Admin</th><th>Visível</th><th>Ação</th></tr>
+              </thead>
+              <tbody id="modulesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Appearance & Maintenance -->
+      <section class="admin-tab hidden" data-panel="appearance">
+        <div class="panel">
+          <h2>Identidade, Tema de Natal e Manutenção</h2>
+          <p class="sub">Personalize o título do site, mensagens de destaque e o clima natalino em azul neon.</p>
+          <form id="appearanceForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cfgSiteName">Nome do Site</label>
+                <input id="cfgSiteName" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="cfgTagline">Subtítulo / Selo do Hero</label>
+                <input id="cfgTagline" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="cfgSnowIntensity">Intensidade da Neve</label>
+                <select id="cfgSnowIntensity">
+                  <option value="light">Leve</option>
+                  <option value="medium">Média (Recomendada)</option>
+                  <option value="heavy">Intensa</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="cfgBannerText">Texto da Faixa Superior</label>
+                <input id="cfgBannerText" type="text">
+              </div>
+              <div class="form-group full">
+                <label for="cfgMaintMsg">Mensagem do Modo Manutenção</label>
+                <input id="cfgMaintMsg" type="text">
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Salvar Tema e Textos</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB: Logs & Backup -->
+      <section class="admin-tab hidden" data-panel="logs">
+        <div class="panel">
+          <h2>Backup &amp; Restauração</h2>
+          <p class="sub">Exporte todas as configurações, contas, anúncios e logs em JSON ou restaure os padrões da Zyon Games Studios.</p>
+          <div class="actions-inline">
+            <button class="btn btn-primary" id="exportJsonBtn" type="button">↓ Exportar Backup JSON</button>
+            <label class="btn btn-secondary" style="cursor:pointer">
+              ↑ Importar Backup JSON
+              <input id="importJsonInput" type="file" accept="application/json" hidden>
+            </label>
+            <button class="btn btn-danger" id="resetDefaultsBtn" type="button">Restaurar Padrões</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <h2 style="margin:0">Histórico de Atividades</h2>
+            <button class="btn btn-secondary btn-sm" id="clearLogsBtn" type="button">Limpar logs</button>
+          </div>
+          <div id="allLogs" class="log-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="adminToast" class="toast hidden" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

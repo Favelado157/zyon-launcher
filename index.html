@@ -1,37 +1,652 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060f1b">
-<title>Zyon Nexus</title>
-<meta name="description" content="Zyon Visual para Minecraft Java 1.8.9: HUD, keystrokes arrastáveis, mira, zoom e tema azul neon. Requer conta Microsoft e autorização dos serviços oficiais.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="canonical" href="https://favelado157.github.io/zyon-launcher/"><meta property="og:title" content="Zyon Nexus"><meta property="og:description" content="Cinco recursos visuais. Uma identidade própria. Conta Microsoft com propriedade verificada."><meta property="og:image" content="https://favelado157.github.io/zyon-launcher/assets/hero.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png?v=nexus-neon-1"><link rel="icon" href="assets/favicon.ico?v=nexus-neon-1" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zyon Games Studios — Zyon Launcher v2.1.28 · Edição de Natal em Azul Neon</title>
+  <meta name="description" content="Baixe o Zyon Launcher v2.1.28 da Zyon Games Studios. Launcher Windows x64 com tema natalino azul neon, Zyon Client 1.8.9 independente (sem Forge), HUD Studio, Efeitos ativos, aba Xit, capas OptiFine e seletor de versões do Minecraft Java.">
+  <meta name="theme-color" content="#060e1e">
+
+  <!-- Ícone principal Zyon Games Studios em todos os dispositivos -->
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=zgs-2128">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=zgs-2128">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=zgs-2128">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=zgs-2128">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=zgs-2128">
+
+  <!-- Open Graph / Compartilhamento -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Zyon Games Studios — Zyon Launcher v2.1.28">
+  <meta property="og:description" content="Edição Especial de Natal em azul neon: Zyon Client 1.8.9 sem Forge, HUD Studio completo, Efeitos ativos, aba Xit, Armadura CIT e seletor de versões Java.">
+  <meta property="og:image" content="https://favelado157.github.io/zyon-launcher/assets/og-image.jpg">
+  <meta property="og:url" content="https://favelado157.github.io/zyon-launcher/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header><div class="wrap nav"><a class="brand" href="#inicio"><img src="assets/icon.png?v=nexus-neon-1" alt="" width="42" height="42"><span>ZYON<small>NEXUS</small></span></a><button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="mainNav">Menu</button><nav id="mainNav" aria-label="Navegação principal"><a href="#recursos">Recursos</a><a href="#guia">Guia do jogador</a><a href="#duvidas">Dúvidas</a><a class="button small" href="#download">Download</a></nav></div></header>
-<main id="conteudo">
-<section class="hero" id="inicio"><div class="wrap hero-content"><span class="eyebrow">MINECRAFT JAVA 1.8.9 · CLIENTE INDEPENDENTE</span><h1>Seu jogo.<br>Seu <em>visual.</em></h1><p class="lead">HUD, teclas na tela e o seu jeito de jogar.<br>Conheça a edição visual do Zyon: cinco recursos locais, em azul neon.</p><div class="actions"><a class="button" href="#recursos">Conhecer os recursos</a><a class="button ghost" href="#guia">Guia do jogador</a></div><div class="specs"><span>WINDOWS 10 / 11 x64</span><span>FORGE 2318</span><span>CLIENTE 1.3.0</span></div></div></section>
-<div class="wrap"><aside class="notice" aria-label="Estado da autorização"><strong>Preparado para nova análise. Autorização pendente.</strong><p>O pedido anterior de acesso às APIs foi recusado. Esta edição visual ainda não foi aprovada. Preparar e jogar exigem conta Microsoft com acesso ao Minecraft Java e autorização do aplicativo pelos serviços oficiais. Se a verificação falhar, o jogo não abre.</p></aside></div>
-<section class="section wrap" id="recursos"><span class="eyebrow">PERSONALIZAÇÃO QUE VOCÊ VÊ</span><div class="section-heading"><h2>Cinco recursos.<br>Todos do seu jeito.</h2><p>Um painel organizado, busca e ajustes por recurso. Passe o mouse no botão <b>?</b> para entender cada opção antes de ativar.</p></div>
-<div class="cards"><article><span class="symbol" aria-hidden="true">▱</span><h3>HUD</h3><p>Marca Zyon, FPS, suas coordenadas e recursos visuais ativos. Escolha o que aparece na tela.</p></article><article><span class="symbol" aria-hidden="true">⌘</span><h3>Keystrokes</h3><p>Teclas, botões do mouse e cliques por segundo. Arraste o painel e ajuste tamanho, cor e transparência.</p></article><article><span class="symbol" aria-hidden="true">⊕</span><h3>Mira</h3><p>Personalize o tamanho, o espaço central e o ponto sobre a mira padrão, em primeira pessoa.</p></article><article><span class="symbol" aria-hidden="true">◎</span><h3>Zoom</h3><p>Segure C para ampliar a imagem. Escolha o fator de aproximação no painel, sem depender do OptiFine.</p></article><article><span class="symbol" aria-hidden="true">◇</span><h3>Tema</h3><p>Azul neon, outras cores, opacidade e cores animadas. Fundo noturno de cerejeiras no menu inicial.</p></article></div>
-</section>
-<section class="section wrap showcase"><div><span class="eyebrow">SEU ESPAÇO NO DESKTOP</span><h2>Uma instalação<br>para o Zyon Visual.</h2><p>Contas, arquivos e atualizações em um só lugar. O launcher verifica a propriedade do Minecraft antes de preparar ou iniciar o jogo.</p><p>A nova edição usa uma pasta separada. Seus mundos e arquivos anteriores permanecem na pasta original; somente configurações visuais compatíveis são recuperadas.</p><a class="text-link" href="#guia">Abrir o guia do jogador</a></div><figure><img src="assets/launcher.png" loading="lazy" width="1280" height="900" alt="Tela inicial azul neon do Zyon Visual, com botão Entrar com Microsoft e cinco recursos visuais"><figcaption>Interface da edição visual. Captura de demonstração sem conta conectada.</figcaption></figure></section>
-<section class="section wrap" id="instalar"><span class="eyebrow">DO DOWNLOAD AO JOGO</span><h2>Conecte. Verifique. Personalize.</h2><div class="steps"><article><h3>Instale no Windows</h3><p>Feche o Zyon e o Minecraft, baixe o instalador da edição visual e siga as etapas. Requer Windows 10/11 x64 e internet.</p></article><article><h3>Entre com Microsoft</h3><p>Confirme o código na página oficial aberta pelo navegador. Use uma conta com acesso ao Minecraft Java. Sua senha fica na Microsoft.</p></article><article><h3>Verifique e prepare</h3><p>Quando o serviço autorizar o aplicativo e sua conta, o Zyon baixa os arquivos oficiais, o Forge e o Java 8. O acesso é verificado novamente ao jogar.</p></article></div><div class="keys"><span><kbd>Shift direito</kbd> Abrir o painel</span><span><kbd>Ctrl direito</kbd> Editar keystrokes</span><span><kbd>C</kbd> Segurar zoom</span><span><kbd>End</kbd> Ocultar extras</span></div></section>
-<section class="section wrap player-guide" id="guia" aria-labelledby="guideTitle">
-<span class="eyebrow">AJUDA AQUI MESMO</span><div class="section-heading"><h2 id="guideTitle">Seu guia.<br>Do primeiro clique ao jogo.</h2><p>Aprenda a instalar, conectar sua conta e personalizar o Zyon. Escolha um assunto para abrir as instruções nesta página.</p></div>
-<div class="guide-layout"><nav class="guide-nav" aria-label="Assuntos do guia"><a href="#guia-instalar">Instalação</a><a href="#guia-conta">Conta Microsoft</a><a href="#guia-painel">Recursos e controles</a><a href="#guia-hud">Editar os keystrokes</a><a href="#guia-mundos">Mundos e configurações</a><a href="#guia-atualizacoes">Atualizações</a><a href="#guia-problemas">Resolver problemas</a></nav>
-<div class="guide-content">
-<details id="guia-instalar" open><summary>Instalar o Zyon no Windows</summary><div class="guide-body"><p>Você precisa de Windows 10 ou 11 de 64 bits, conexão com a internet e uma conta Microsoft com acesso ao Minecraft Java.</p><ol><li>Feche o Minecraft e uma eventual versão aberta do Zyon.</li><li>Use <a href="#download">Baixar edição visual</a> nesta página e aguarde o download do instalador.</li><li>Abra o arquivo baixado e siga as etapas do assistente. Se estiver atualizando, escolha a pasta onde o Zyon já está instalado.</li><li>Abra o Zyon pelo atalho criado e entre em <strong>Minha conta</strong>.</li></ol><p>O launcher prepara o Java 8 e os arquivos necessários quando o serviço oficial autoriza o aplicativo e verifica o acesso da sua conta. Você não precisa instalar o OptiFine para usar o zoom do Zyon.</p></div></details>
-<details id="guia-conta"><summary>Conectar a conta Microsoft e preparar o jogo</summary><div class="guide-body"><ol><li>No launcher, abra <strong>Minha conta</strong> e clique em <strong>Entrar com Microsoft</strong>.</li><li>O navegador abrirá a página oficial. Confira o endereço Microsoft exibido pelo launcher e confirme o código da sua própria sessão.</li><li>Entre com a conta que possui acesso ao Minecraft Java. A senha é digitada na Microsoft.</li><li>Se o serviço autorizar o acesso, volte ao Zyon e use <strong>Verificar e preparar</strong>. Aguarde os downloads terminarem.</li><li>Depois, use <strong>Verificar e jogar</strong>. O acesso é verificado novamente antes de abrir o jogo.</li></ol><div class="guide-callout"><strong>Autorização do aplicativo pendente</strong><p>A nova solicitação de análise foi enviada, mas ainda não há confirmação de aprovação. Enquanto o serviço recusar o acesso, preparar e jogar ficam bloqueados. Instalar uma atualização não concede autorização.</p></div><p>Não compartilhe códigos de login ou tokens. Esta edição exige conta Microsoft e verificação de propriedade; não oferece entrada apenas por nick.</p></div></details>
-<details id="guia-painel"><summary>Usar o painel e os cinco recursos visuais</summary><div class="guide-body"><p>Dentro do jogo, pressione <kbd>Shift direito</kbd> para abrir o painel. Use a busca ou as categorias para encontrar um recurso. Selecione o nome para ver os ajustes e use o interruptor para ativar ou desativar.</p><ul><li><strong>HUD:</strong> escolha marca Zyon, FPS, suas coordenadas e lista de recursos ativos. Ajuste as margens de posição.</li><li><strong>Keystrokes:</strong> mostre as teclas e cliques físicos, com contador de cliques por segundo, tamanho, cor e opacidade.</li><li><strong>Mira:</strong> ajuste tamanho, espaço central e ponto da mira em primeira pessoa.</li><li><strong>Zoom:</strong> ative o recurso, escolha a ampliação e segure <kbd>C</kbd> durante o jogo. Solte para voltar à imagem normal.</li><li><strong>Tema:</strong> personalize as cores, transparência, cores animadas e o menu inicial Zyon.</li></ul><p>Passe o mouse sobre <strong>?</strong> para ler a ajuda de uma função. <kbd>End</kbd> oculta os extras e <kbd>Esc</kbd> fecha o painel. Se uma tecla estiver em conflito, confira <strong>Opções › Controles › Zyon</strong> no Minecraft.</p></div></details>
-<details id="guia-hud"><summary>Arrastar e personalizar os keystrokes</summary><div class="guide-body"><ol><li>Pressione <kbd>Ctrl direito</kbd> ou abra o painel com <kbd>Shift direito</kbd> e escolha <strong>Editar HUD</strong>.</li><li>Clique no painel dos keystrokes, segure o botão esquerdo e arraste até a posição desejada.</li><li>Solte o mouse para salvar a posição. O editor pode mostrar uma prévia mesmo com o recurso desativado.</li><li>No painel, selecione <strong>Keystrokes</strong> para ajustar tamanho, cor ao pressionar, transparência, mouse, contador de cliques e barra de pulo.</li><li>Ative Keystrokes para vê-lo durante a partida.</li></ol><p>A posição e o estilo ficam nos perfis locais e acompanham a resolução da tela. Os atalhos exibidos acompanham seus controles do Minecraft.</p></div></details>
-<details id="guia-mundos"><summary>Encontrar mundos antigos e salvar configurações</summary><div class="guide-body"><p>A edição visual usa uma pasta nova, separada da instalação anterior. Seus mundos antigos continuam na pasta original.</p><ol><li>Feche o Minecraft antes de copiar qualquer mundo.</li><li>No Zyon, abra <strong>Configurações › Abrir pasta da instalação anterior</strong>, se o botão estiver disponível.</li><li>Faça uma cópia de segurança da pasta do mundo dentro de <strong>saves</strong>.</li><li>Abra a pasta da nova instância pelo launcher e copie apenas a pasta desse mundo para <strong>saves</strong>.</li></ol><p>Os mods antigos não são migrados. Se uma pasta contiver mods externos, escolha uma pasta nova para a edição visual. Os arquivos existentes são preservados.</p><p>Os ajustes visuais são salvos automaticamente. No painel de perfis, você também pode salvar e carregar conjuntos de preferências com um nome escolhido por você.</p></div></details>
-<details id="guia-atualizacoes"><summary>O que mudou e como atualizar</summary><div class="guide-body"><span class="guide-version">VERSÃO 1.3.10 · EDIÇÃO VISUAL</span><p>Esta edição reúne HUD, keystrokes arrastáveis, mira, zoom próprio e tema azul neon. O código antigo de combate, movimento automatizado, visualização de entidades e outras automações foi removido. A entrada por nick, a importação de OptiFine e as capas de terceiros também foram retiradas.</p><p>O launcher consulta novas versões ao abrir e periodicamente. Você também pode usar <strong>Atualizações › Verificar agora</strong>.</p><ol><li>Leia o aviso da versão disponível e feche o Minecraft.</li><li>Escolha <strong>Atualizar agora</strong>. O launcher baixa e confere o arquivo antes de abrir o instalador.</li><li>Siga o assistente e abra o Zyon novamente ao terminar.</li></ol><p>Os dados em AppData são preservados. Se você estiver sem internet ou com o Zyon fechado, a próxima consulta acontece depois. A atualização não aprova o aplicativo junto à Microsoft.</p></div></details>
-<details id="guia-problemas"><summary>Resolver problemas de acesso ou abertura</summary><div class="guide-body"><dl><dt>“Os serviços do Minecraft recusaram o acesso (HTTP 403)”</dt><dd>O serviço oficial negou o acesso. Confira a autorização do aplicativo e a conta usada. A autorização do Zyon ainda está pendente; enquanto houver recusa, a abertura é interrompida. Reinstalar não concede essa autorização.</dd><dt>“Esta conta não possui acesso ao Minecraft Java”</dt><dd>Confira se você entrou com a conta que tem a compra ou assinatura válida para o Minecraft Java.</dd><dt>Sessão expirada ou código vencido</dt><dd>Inicie novamente o login em Minha conta e use o novo código somente na página oficial da Microsoft.</dd><dt>O jogo fecha antes de mostrar o menu</dt><dd>No launcher, use Abrir registros e consulte game.log. Guarde a mensagem de erro para pedir ajuda; não compartilhe tokens, códigos de login ou dados pessoais.</dd><dt>A pasta contém mods externos</dt><dd>Em Configurações, escolha uma pasta nova para a edição visual. Evite copiar a pasta mods da edição anterior.</dd><dt>O jogo está lento</dt><dd>Ajuste a memória em Configurações, deixando espaço para o Windows. No Minecraft, reduza a distância de visão e ajuste o limite de FPS. O Zyon não promete aumento de FPS.</dd></dl></div></details>
-</div></div></section>
-<section class="section wrap faq" id="duvidas"><div><span class="eyebrow">ANTES DE COMEÇAR</span><h2>Sem mistério.</h2><p>O que está incluído e o que ainda depende dos serviços oficiais.</p></div><div class="questions"><details open><summary>Já posso jogar por esta versão?</summary><p>Somente se os serviços oficiais autorizarem o aplicativo e confirmarem o acesso ao Minecraft Java na sua conta. O pedido anterior foi recusado; esta versão foi preparada para nova análise. Publicar ou instalar o Zyon não concede essa autorização, e o login real ainda precisa ser validado após a autorização.</p></details><details><summary>Posso entrar só com um nick?</summary><p>Esta edição exige login Microsoft e propriedade verificada antes de preparar e a cada abertura. Não há login por nick nem fallback sem autenticação. Se estiver sem internet ou o serviço recusar o acesso, a operação é interrompida.</p></details><details><summary>O que mudou na edição visual?</summary><p>Ficaram HUD, keystrokes, mira, zoom e tema. O código de combate, movimento automatizado, visualização de entidades e outras automações foi removido. Esta edição não importa OptiFine, não fornece capas de terceiros e recusa mods externos na sua instância.</p></details><details><summary>Vou perder meus mundos antigos?</summary><p>A edição visual começa em uma pasta nova, sem apagar a instalação anterior. Em Configurações, use Abrir pasta da instalação anterior para localizar seus dados. Se quiser transferir um mundo, faça backup e copie apenas a pasta dele em saves com o jogo fechado. Mods antigos não são migrados.</p></details><details><summary>O Zyon aumenta o FPS?</summary><p>Não há promessa de ganho de FPS. Você pode configurar memória no launcher e ajustar distância de visão e limite de FPS nas opções de vídeo do Minecraft, conforme o seu computador.</p></details><details><summary>Como recebo atualizações?</summary><p>O launcher consulta as releases públicas ao abrir e periodicamente. Quando há uma versão nova, oferece a instalação e verifica o arquivo pelo SHA-256 publicado. Você escolhe quando atualizar. PCs desligados ou sem internet verificam depois.</p></details><details><summary>O Zyon é oficial?</summary><p>Não. É um aplicativo independente de terceiros, sem afiliação, endosso ou aprovação da Mojang ou Microsoft. Minecraft é uma marca de seus respectivos titulares. Versões antigas no histórico não representam a edição visual atual.</p></details></div></section>
-<section class="download wrap" id="download"><div><span class="eyebrow">ZYON LAUNCHER · EDIÇÃO VISUAL</span><h2>Conheça o novo Zyon.</h2><p>Instalador Windows x64 · v1.3.10 · cinco recursos visuais</p><p class="download-warning">Autorização Microsoft/Minecraft pendente. O download permite instalar o aplicativo; preparar e jogar dependem da verificação oficial de acesso.</p></div><div class="download-actions"><a class="button" href="https://github.com/Favelado157/zyon-launcher/releases/download/v1.3.10/Zyon-Launcher-Setup-1.3.10.exe">Baixar edição visual</a><a class="text-link" href="#guia-atualizacoes">Sobre esta atualização</a></div></section>
-</main><footer class="wrap"><a class="brand" href="#inicio"><img src="assets/icon.png?v=nexus-neon-1" alt="" width="34" height="34"><span>ZYON<small>NEXUS</small></span></a><p>Aplicativo independente de terceiros.<br><strong>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</strong></p><a href="#guia">Guia do jogador</a></footer>
-</body></html>
+  <!-- Neve animada leve (tema Natal azul neon) -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Luzes natalinas azul neon no topo -->
+  <div id="festiveGarland" class="festive-garland" aria-hidden="true">
+    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+  </div>
+
+  <!-- Cabeçalho fixo -->
+  <header class="site-header">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#inicio" aria-label="Zyon Games Studios - Início">
+        <img class="brand-logo" src="assets/icon-192.png" alt="Logo Zyon Games Studios" width="46" height="46">
+        <div class="brand-text">
+          <strong id="brandNameHeader">Zyon Games Studios</strong>
+          <small>Edição de Natal</small>
+        </div>
+      </a>
+
+      <nav id="mainNav" class="nav-links" aria-label="Navegação principal">
+        <a href="#novidades">Novidades</a>
+        <a href="#visao-geral">O Launcher</a>
+        <a href="#modulos">Módulos</a>
+        <a href="#guia">Controles</a>
+        <a href="#download">Download</a>
+        <a href="#duvidas">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="snowToggleBtn" class="icon-toggle" type="button" aria-pressed="true" title="Ativar/desativar neve natalina" aria-label="Ativar ou desativar neve natalina">❄</button>
+        <button id="clientAuthBtn" class="btn-client" type="button" aria-haspopup="dialog">
+          <span class="client-avatar-mini" id="clientMiniAvatar" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+          </span>
+          <span class="client-label" id="clientBtnLabel">Área do Client</span>
+        </button>
+        <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Faixa superior dinâmica (controlada pelo Painel Admin) -->
+  <div id="topBanner" class="top-banner" role="region" aria-label="Aviso de destaque">
+    ❄ <strong id="bannerVersionTag">v2.1.28:</strong> <span id="bannerText">Atualização de Natal 2.1.28 disponível! Tema natalino em azul neon, widget de Efeitos Ativos e relógio compartilhado KillAura + AutoClicker.</span>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="inicio">
+      <div class="hero-bg" aria-hidden="true">
+        <img src="assets/hero-christmas.jpg" alt="">
+      </div>
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="flake" aria-hidden="true">❄</span>
+            <span id="heroTagline">Edição Especial de Natal em Azul Neon</span>
+          </div>
+          <h1>Zyon Launcher.<br>Natal em Azul Neon.</h1>
+          <p class="hero-sub">
+            O launcher Windows x64 oficial da <strong>Zyon Games Studios</strong> para o repositório <strong>zyon-launcher</strong>.
+            Interface festiva com neve animada, seletor de versões do Minecraft Java (1.7.10+), <strong>Zyon Client 1.8.9 independente</strong> sem Forge, HUD Studio completo, Armadura CIT e aba Xit integrada.
+          </p>
+          <div class="hero-actions">
+            <a id="heroDownloadBtn" class="btn btn-primary btn-lg" href="https://github.com/Favelado157/zyon-launcher/releases/download/v2.1.28/Zyon-Launcher-Setup-2.1.28.exe" data-dl="exe">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+              <span>Baixar Zyon <span data-bind="version">2.1.28</span></span>
+            </a>
+            <button id="heroClientBtn" class="btn btn-secondary btn-lg" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+              <span>Entrar no Client</span>
+            </button>
+          </div>
+          <div class="hero-meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg> Windows 10/11 x64</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3 9 5v8l-9 5-9-5V8Z"/><path d="m12 12 9-4M12 12v9M12 12 3 8"/></svg> Client 1.8.9 Sem Forge</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Atualização SHA-256</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Java 8/17/21/25 Automático</span>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="crest-pedestal">
+            <img class="crest-image" src="assets/icon.png" alt="Escudo principal Zyon Games Studios" width="512" height="512">
+          </div>
+          <div class="hero-stats-strip" aria-label="Resumo do Zyon Launcher">
+            <div>
+              <strong>38</strong>
+              <small>Módulos &amp; Recursos</small>
+            </div>
+            <div>
+              <strong id="statVersion">2.1.28</strong>
+              <small>Release Atual</small>
+            </div>
+            <div>
+              <strong id="statDownloads">128</strong>
+              <small>Downloads Locais</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Novidades & Avisos (sincronizado com Painel Admin) -->
+    <section class="section" id="novidades">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow"><span class="flake" aria-hidden="true">✦</span> Mural Oficial</div>
+          <h2>Novidades da Temporada de Natal.</h2>
+          <p>Avisos, notas de atualização e eventos publicados diretamente pela administração da Zyon Games Studios.</p>
+        </div>
+        <div id="announcementsGrid" class="announcements-grid"></div>
+      </div>
+    </section>
+
+    <div class="snow-divider" aria-hidden="true">❄</div>
+
+    <!-- Visão Geral do Zyon Launcher -->
+    <section class="section section-alt" id="visao-geral">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow"><span class="flake" aria-hidden="true">❄</span> Arquitetura Completa</div>
+          <h2>Tudo o que vem no Zyon Launcher.</h2>
+          <p>Um launcher pensado do zero para rapidez, visual azul neon festivo e independência total do Forge.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="M12 22V12m9-5-9 5-9-5"/></svg>
+            </div>
+            <h3>Client 1.8.9 Independente</h3>
+            <p>Inicializa sem Forge, FML ou Launchwrapper. Usa hooks próprios e ASM preservando mundos, texturas, configurações e compatibilidade em conexões multiplayer.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <h3>Seletor de Versões (1.7.10+)</h3>
+            <p>Catálogo oficial atualizado em segundo plano com cache offline. Cada versão vanilla roda em sua própria pasta isolada dentro de <code>%APPDATA%/ZyonLauncher</code>.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h3>Java Automático &amp; RAM</h3>
+            <p>Baixa componentes oficiais verificados por hash e escolhe automaticamente o Java certo (8, 17, 21 ou 25). Controle deslizante de memória RAM de 1 a 8+ GB.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </div>
+            <h3>HUD Studio &amp; Editor Visual</h3>
+            <p>Arraste Keystrokes, FPS, Efeitos ativos, Mão principal e armaduras na tela. Personalize temas (Zyon, Glass, Vanilla), cor HEX, blur e perfis locais.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            </div>
+            <h3>Armadura CIT &amp; Capas OptiFine</h3>
+            <p>Regras <code>type=armor</code>/<code>type=item</code> por durabilidade, <code>damageMask</code> e <code>weight</code>, mais capas públicas do OptiFine carregadas por nick com cache local.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+            </div>
+            <h3>Perfil Offline &amp; Auto-Update</h3>
+            <p>Entre com seu nick offline (3–16 caracteres) e receba avisos de novas releases com conferência SHA-256. Fechar o launcher mantém o jogo rodando.</p>
+          </article>
+        </div>
+
+        <!-- Prévia fiel do Launcher com Tema Natalino -->
+        <div class="launcher-preview-wrap" aria-label="Prévia da interface do Zyon Launcher">
+          <div class="lp-titlebar">
+            <div class="lp-tb-left">
+              <img src="assets/icon-192.png" alt="">
+              <span>ZYON LAUNCHER · <span data-bind="version">2.1.28</span></span>
+            </div>
+            <div class="lp-tb-right">
+              <span class="lp-holiday-pill">✦ TEMA DE NATAL</span>
+              <div class="lp-dots"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="lp-body">
+            <aside class="lp-sidebar">
+              <div class="lp-sb-brand">
+                <img src="assets/icon-192.png" alt="">
+                <div><strong>ZYON</strong><small>GAMES STUDIOS</small></div>
+              </div>
+              <div class="lp-nav-item active">◈ Minecraft Java</div>
+              <div class="lp-nav-item">▦ Instalações</div>
+              <div class="lp-nav-item">◎ Meu perfil</div>
+              <div class="lp-nav-item">⚙ Configurações</div>
+              <div class="lp-nav-item">↻ Novidades</div>
+              <div class="lp-profile">
+                <strong id="previewNick">PlayerZyon</strong>
+                <small>● PERFIL OFFLINE PRONTO</small>
+              </div>
+            </aside>
+            <div class="lp-main">
+              <div class="lp-main-content">
+                <span class="tag natal">❄ Edição de Natal · Sem Forge</span>
+                <h3>Seu mundo. Suas regras.</h3>
+                <p>Interface azul neon redesenhada com controles de janela nativos (mín. 980×660), neve leve animada e integração completa ao Zyon Client 1.8.9.</p>
+                <div class="lp-chips">
+                  <span>HUD Studio</span>
+                  <span>Efeitos Ativos</span>
+                  <span>15 Módulos Xit</span>
+                  <span>Armadura CIT</span>
+                  <span>Capa OptiFine</span>
+                </div>
+              </div>
+              <div class="lp-dock">
+                <div class="lp-ver-box">
+                  <small>INSTALAÇÃO SELECIONADA</small>
+                  <strong>◇ Zyon Client 1.8.9</strong>
+                </div>
+                <a class="lp-play-btn" href="#download">▶ BAIXAR</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo Interativo de Todos os Módulos -->
+    <section class="section" id="modulos">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow"><span class="flake" aria-hidden="true">✦</span> Catálogo Completo (1.8.9)</div>
+          <h2>Todos os módulos explicados.</h2>
+          <p>Filtre por categoria, pesquise qualquer função ou salve seus favoritos na sua conta do Client. Os módulos visuais, o HUD, as capas e a aba Xit ficam no perfil <strong>Zyon Client 1.8.9</strong>.</p>
+        </div>
+
+        <div class="modules-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Categorias de módulos">
+            <button class="filter-tab active" data-cat="all" role="tab" aria-selected="true">Todos</button>
+            <button class="filter-tab" data-cat="hud" role="tab" aria-selected="false">HUD &amp; Interface</button>
+            <button class="filter-tab" data-cat="visual" role="tab" aria-selected="false">Visual &amp; Render</button>
+            <button class="filter-tab" data-cat="combat" role="tab" aria-selected="false">Xit • Combate</button>
+            <button class="filter-tab" data-cat="movement" role="tab" aria-selected="false">Xit • Movimento</button>
+            <button class="filter-tab" data-cat="utility" role="tab" aria-selected="false">Xit • Utilidades</button>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="moduleSearch" type="search" placeholder="Buscar módulo (ex.: Efeitos, KillAura…)" autocomplete="off">
+          </label>
+        </div>
+
+        <div id="modulesCount" class="modules-count">Carregando catálogo…</div>
+        <div id="modulesGrid" class="modules-grid"></div>
+
+        <div class="xit-note">
+          <strong>Nota sobre a aba Xit e compatibilidade:</strong> Todos os 15 módulos da aba Xit começam <strong>desligados por padrão</strong>, podem ser vinculados a teclas próprias, favoritados e explicados pelo botão <strong>?</strong> dentro do jogo. As demais versões do seletor (1.7.10+) abrem como Minecraft Java vanilla limpo.
+        </div>
+      </div>
+    </section>
+
+    <!-- Controles e Guia Rápido -->
+    <section class="section section-alt" id="guia">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow"><span class="flake" aria-hidden="true">❄</span> Como Jogar</div>
+          <h2>Controles dentro do jogo e primeiros passos.</h2>
+          <p>Configure tudo em poucos cliques com atalhos diretos e comandos rápidos no chat.</p>
+        </div>
+
+        <div class="guide-layout">
+          <div class="guide-panel">
+            <h3>Atalhos e Comandos</h3>
+            <div class="keybind-list">
+              <div class="keybind-row"><span>Abrir painel de Recursos &amp; aba Xit</span><kbd>Shift direito</kbd></div>
+              <div class="keybind-row"><span>Editor visual de widgets / arrastar HUD</span><kbd>Ctrl direito</kbd></div>
+              <div class="keybind-row"><span>Segurar para aproximar câmera (Zoom)</span><kbd>C</kbd></div>
+              <div class="keybind-row"><span>Desligar todos os recursos rapidamente</span><kbd>End</kbd></div>
+              <div class="keybind-row"><span>Fechar painel ou cancelar ação</span><kbd>Esc</kbd></div>
+              <div class="keybind-row"><span>Recarregar texturas e armaduras CIT</span><kbd>F3 + T</kbd></div>
+              <div class="keybind-row"><span>Botão rápido de Autotexto no chat</span><kbd>T → AT</kbd></div>
+              <div class="keybind-row"><span>Salvar/carregar perfil pelo chat</span><kbd>/zyon profile</kbd></div>
+            </div>
+          </div>
+
+          <div class="guide-panel">
+            <h3>Instalação em 4 passos</h3>
+            <ol class="steps-list">
+              <li>
+                <div class="step-num">1</div>
+                <div>
+                  <strong>Baixe o instalador Windows x64</strong>
+                  <span>Clique no botão de download oficial desta página para baixar <code data-bind="fileName">Zyon-Launcher-Setup-2.1.28.exe</code> direto do GitHub Releases.</span>
+                </div>
+              </li>
+              <li>
+                <div class="step-num">2</div>
+                <div>
+                  <strong>Defina seu nick offline</strong>
+                  <span>Abra o Zyon Launcher, vá em <strong>Meu perfil</strong> e salve seu nick (3 a 16 caracteres: letras, números e <code>_</code>).</span>
+                </div>
+              </li>
+              <li>
+                <div class="step-num">3</div>
+                <div>
+                  <strong>Escolha a versão e prepare</strong>
+                  <span>Selecione <strong>Zyon Client 1.8.9</strong> (ou qualquer versão 1.7.10+ vanilla). A primeira preparação baixa o Java e arquivos oficiais verificados.</span>
+                </div>
+              </li>
+              <li>
+                <div class="step-num">4</div>
+                <div>
+                  <strong>Personalize e jogue</strong>
+                  <span>Pressione <strong>Jogar</strong>. Dentro do Minecraft, use <strong>Shift direito</strong> para configurar HUD, Efeitos ativos, temas, capas e atalhos.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="section" id="download">
+      <div class="wrap">
+        <div class="download-card">
+          <div>
+            <div class="download-brand-row">
+              <img src="assets/icon-192.png" alt="Ícone Zyon Games Studios">
+              <div>
+                <div class="eyebrow" style="margin-bottom:4px">Download Oficial · GitHub Releases</div>
+                <strong style="font-size:14px;color:var(--frost)">Zyon Games Studios · <span data-bind="releaseDate">20 de dezembro de 2026</span></strong>
+              </div>
+            </div>
+            <h2>Baixe o Zyon Launcher <span data-bind="version">2.1.28</span></h2>
+            <p id="releaseNotesSummary">
+              Combinação KillAura + AutoClicker corrigida com relógio compartilhado, novo widget Efeitos Ativos no HUD, tema natalino com neve animada e 112 testes automatizados aprovados (87 Java + 25 Launcher).
+            </p>
+            <div class="dl-specs">
+              <span>• Arquivo: <strong data-bind="fileName">Zyon-Launcher-Setup-2.1.28.exe</strong></span>
+              <span>• Tamanho: <strong data-bind="fileSize">107,1 MB</strong></span>
+              <span>• Plataforma: <strong>Windows 10/11 x64</strong></span>
+            </div>
+            <div class="checksum-box">
+              <div class="checksum-head">
+                <span>SHA-256 do instalador (.exe)</span>
+                <button class="copy-mini" id="copyShaExe" type="button">Copiar</button>
+              </div>
+              <div class="checksum-code" id="shaExeText">4120ee076c2767629be8ed273d50042faddff633ad8480a9d826783f70abd0a6</div>
+            </div>
+          </div>
+
+          <div class="dl-actions-col">
+            <a id="mainDownloadBtn" class="btn btn-primary btn-lg" style="width:100%" href="https://github.com/Favelado157/zyon-launcher/releases/download/v2.1.28/Zyon-Launcher-Setup-2.1.28.exe" data-dl="exe">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+              <span>Download Windows x64</span>
+            </a>
+            <div class="dl-sublinks">
+              <a id="jarDownloadLink" class="dl-sublink" href="https://github.com/Favelado157/zyon-launcher/releases/download/v2.1.28/zyon-client-1.8.9-2.0.0.jar" data-dl="jar">
+                <span>Zyon Client 1.8.9 (.jar)</span>
+                <span>↓</span>
+              </a>
+              <a id="checksumsLink" class="dl-sublink" href="https://github.com/Favelado157/zyon-launcher/releases/download/v2.1.28/SHA256SUMS.txt" target="_blank" rel="noopener">
+                <span>Ver SHA256SUMS.txt</span>
+                <span>↗</span>
+              </a>
+              <a id="releasePageLink" class="dl-sublink" href="https://github.com/Favelado157/zyon-launcher/releases/tag/v2.1.28" target="_blank" rel="noopener">
+                <span>Ver notas no GitHub</span>
+                <span>↗</span>
+              </a>
+            </div>
+            <div class="dl-note">A primeira execução requer internet para baixar Java e componentes oficiais verificados.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="duvidas">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow"><span class="flake" aria-hidden="true">✦</span> Dúvidas Frequentes</div>
+          <h2>Perguntas e respostas.</h2>
+          <p>Informações diretas sobre o funcionamento do launcher, contas, versões e atualizações.</p>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>O Zyon Launcher precisa de Forge ou login Microsoft?</summary>
+            <p>Não. Na edição 2.1, o Zyon Client 1.8.9 utiliza base independente (sem Forge, FML ou Launchwrapper) e entrada offline apenas pelo nick. Lembre-se de que servidores que exigem autenticação oficial continuam precisando de uma conta válida.</p>
+          </details>
+          <details>
+            <summary>Onde ficam os módulos HUD, Efeitos ativos e a aba Xit?</summary>
+            <p>Todos os recursos exclusivos do Zyon (HUD Studio, Efeitos ativos, Armadura CIT, Capa OptiFine e aba Xit com 15 módulos) ficam no perfil <strong>Zyon Client 1.8.9</strong>. As demais versões do seletor (1.7.10 em diante) são Minecraft Java vanilla independentes.</p>
+          </details>
+          <details>
+            <summary>Meus mundos e texturas são perdidos ao atualizar?</summary>
+            <p>Não. O instalador preserva <code>%APPDATA%/ZyonLauncher</code>, mundos, texturas e configurações. A desinstalação também mantém seus dados salvos. Bibliotecas antigas da pasta <code>mods</code> deixam de ser carregadas no runtime independente.</p>
+          </details>
+          <details>
+            <summary>Como funciona a Capa OptiFine e a Armadura CIT?</summary>
+            <p>A Capa OptiFine consulta a imagem pública do seu nick em <code>s.optifine.net/capes/&lt;nick&gt;.png</code> com cache local (não envia credenciais nem instala OptiFine). A Armadura CIT suporta pacotes com regras <code>type=armor</code>/<code>type=item</code> em <code>mcpatcher/cit</code> ou <code>optifine/cit</code>, recarregados com F3+T.</p>
+          </details>
+          <details>
+            <summary>Como funciona o sistema de Login do Client neste site?</summary>
+            <p>A Área do Client permite criar sua conta, salvar seu nick do Minecraft, escolher versão favorita, favoritar módulos do catálogo e acompanhar avisos da Zyon Games Studios. Como este site é hospedado de forma estática no GitHub Pages, os dados ficam salvos no armazenamento local do seu navegador e sincronizados com o Painel Admin.</p>
+          </details>
+          <details>
+            <summary>O Zyon é oficial da Mojang ou Microsoft?</summary>
+            <p>Não. O Zyon Launcher é um aplicativo independente de terceiros, sem afiliação, patrocínio ou aprovação da Mojang ou Microsoft.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand">
+            <img class="brand-logo" src="assets/icon-192.png" alt="Logo Zyon Games Studios" width="44" height="44">
+            <div class="brand-text">
+              <strong id="brandNameFooter">Zyon Games Studios</strong>
+              <small>Zyon Launcher · Natal Azul Neon</small>
+            </div>
+          </div>
+          <p>Aplicativo independente de terceiros para Minecraft Java Edition. Sem afiliação à Mojang ou Microsoft.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navegação</h4>
+          <ul>
+            <li><a href="#novidades">Novidades de Natal</a></li>
+            <li><a href="#visao-geral">O que tem no Launcher</a></li>
+            <li><a href="#modulos">Catálogo de Módulos</a></li>
+            <li><a href="#guia">Controles &amp; Guia</a></li>
+            <li><a href="#download">Download Oficial</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Comunidade &amp; Gestão</h4>
+          <ul>
+            <li><a id="footerDiscord" href="https://discord.gg/9bJAcZPVkt" target="_blank" rel="noopener">Discord Oficial ↗</a></li>
+            <li><a id="footerRepo" href="https://github.com/Favelado157/zyon-launcher" target="_blank" rel="noopener">Repositório GitHub ↗</a></li>
+            <li><a href="#" id="footerClientLink">Área do Client</a></li>
+            <li><a class="footer-admin-link" href="admin.html">⚙ Painel Admin</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 <strong data-bind="siteName">Zyon Games Studios</strong> · Edição Especial de Natal</span>
+        <span>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Login / Cadastro / Área do Client -->
+  <div id="clientModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clientModalTitle">
+    <div class="modal-card" id="clientModalCard">
+      <button class="modal-close" id="closeClientModal" type="button" aria-label="Fechar janela">×</button>
+
+      <!-- Visão Deslogado (Login / Cadastro) -->
+      <div id="clientAuthView">
+        <div class="modal-header">
+          <img src="assets/icon-192.png" alt="Zyon Games Studios">
+          <div>
+            <h2 id="clientModalTitle">Área do Client</h2>
+            <p>Entre ou crie sua conta Zyon Games Studios.</p>
+          </div>
+        </div>
+
+        <div class="modal-tabs" role="tablist">
+          <button class="modal-tab active" id="tabLogin" type="button" role="tab" aria-selected="true">Entrar</button>
+          <button class="modal-tab" id="tabRegister" type="button" role="tab" aria-selected="false">Criar Conta</button>
+        </div>
+
+        <div id="clientAuthError" class="form-error hidden" role="alert"></div>
+        <div id="clientAuthSuccess" class="form-success hidden" role="status"></div>
+
+        <!-- Form Login -->
+        <form id="clientLoginForm" autocomplete="on">
+          <div class="form-group">
+            <label for="loginIdentifier">Usuário ou E-mail</label>
+            <input id="loginIdentifier" type="text" required placeholder="Ex.: PlayerZyon ou email@exemplo.com">
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Senha</label>
+            <input id="loginPassword" type="password" required placeholder="Digite sua senha">
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Entrar no Client</button>
+          <div class="form-hint">
+            <strong>Conta demo para teste:</strong> usuário <code>PlayerZyon</code> · senha <code>zyon2026</code><br>
+            Ou clique em <em>Criar Conta</em> para cadastrar seu próprio perfil.
+          </div>
+        </form>
+
+        <!-- Form Cadastro -->
+        <form id="clientRegisterForm" class="hidden" autocomplete="off">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regUsername">Usuário</label>
+              <input id="regUsername" type="text" required minlength="3" maxlength="20" placeholder="SeuUsuario">
+            </div>
+            <div class="form-group">
+              <label for="regMcNick">Nick no Minecraft</label>
+              <input id="regMcNick" type="text" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" placeholder="SeuNick_123">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regEmail">E-mail</label>
+            <input id="regEmail" type="email" required placeholder="voce@exemplo.com">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regPassword">Senha</label>
+              <input id="regPassword" type="password" required minlength="4" placeholder="Mínimo 4 caracteres">
+            </div>
+            <div class="form-group">
+              <label for="regVersion">Versão favorita</label>
+              <select id="regVersion">
+                <option value="Zyon Client 1.8.9">Zyon Client 1.8.9</option>
+                <option value="Minecraft 1.21.4">Minecraft 1.21.4</option>
+                <option value="Minecraft 1.20.4">Minecraft 1.20.4</option>
+                <option value="Minecraft 1.19.4">Minecraft 1.19.4</option>
+                <option value="Minecraft 1.16.5">Minecraft 1.16.5</option>
+                <option value="Minecraft 1.8.9 Vanilla">Minecraft 1.8.9 Vanilla</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Criar Conta Grátis</button>
+          <div id="registerClosedNotice" class="form-error hidden" style="margin-top:12px">
+            Novos cadastros estão temporariamente pausados pelo administrador.
+          </div>
+        </form>
+      </div>
+
+      <!-- Visão Logado (Painel do Client) -->
+      <div id="clientDashboardView" class="hidden">
+        <div class="modal-header">
+          <img src="assets/icon-192.png" alt="Zyon Games Studios">
+          <div>
+            <h2 id="dashUsername">Player</h2>
+            <div class="account-badges">
+              <span class="tag natal" id="dashRole">Membro</span>
+              <span class="tag atualizacao">Conta Ativa</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="dashMessage" class="form-success hidden"></div>
+
+        <form id="dashProfileForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dashMcNick">Nick no Minecraft (3–16 chars)</label>
+              <input id="dashMcNick" type="text" required pattern="[A-Za-z0-9_]{3,16}" maxlength="16">
+            </div>
+            <div class="form-group">
+              <label for="dashVersion">Versão favorita</label>
+              <select id="dashVersion">
+                <option value="Zyon Client 1.8.9">Zyon Client 1.8.9</option>
+                <option value="Minecraft 1.21.4">Minecraft 1.21.4</option>
+                <option value="Minecraft 1.20.4">Minecraft 1.20.4</option>
+                <option value="Minecraft 1.19.4">Minecraft 1.19.4</option>
+                <option value="Minecraft 1.16.5">Minecraft 1.16.5</option>
+                <option value="Minecraft 1.8.9 Vanilla">Minecraft 1.8.9 Vanilla</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dashRam">RAM recomendada (GB)</label>
+              <input id="dashRam" type="number" min="1" max="16" value="4">
+            </div>
+            <div class="form-group">
+              <label>Downloads na sua conta</label>
+              <input id="dashDownloads" type="text" readonly value="0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="dashBio">Nota do perfil</label>
+            <input id="dashBio" type="text" maxlength="120" placeholder="Seu recado ou configuração favorita">
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Salvar perfil</button>
+        </form>
+
+        <div style="margin-top:20px">
+          <label style="display:block;font-size:12.5px;font-weight:600;color:var(--frost)">Módulos favoritos (clique na estrela no catálogo)</label>
+          <div id="dashFavorites" class="fav-pills"></div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <a class="btn btn-secondary btn-sm" id="dashDownloadBtn" href="https://github.com/Favelado157/zyon-launcher/releases/download/v2.1.28/Zyon-Launcher-Setup-2.1.28.exe" data-dl="exe">↓ Baixar Launcher</a>
+          <button class="btn btn-ghost btn-sm" id="clientLogoutBtn" type="button" style="color:var(--danger)">Sair da conta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastText"></span>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
