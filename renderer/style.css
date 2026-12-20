@@ -242,3 +242,10 @@ main>header{height:78px}
 
 
 .play-triangle{width:20px;height:20px;fill:currentColor;filter:drop-shadow(0 1px 1px #00528b)}
+
+/* Edição de Natal: neve decorativa, leve e sem bloquear os controles. */
+#snowfall{position:fixed;inset:var(--title) 0 0;width:100%;height:calc(100% - var(--title));z-index:80;pointer-events:none;opacity:.56;mix-blend-mode:screen}
+.holiday-badge{display:flex;align-items:center;gap:6px;margin-right:12px;padding:5px 9px;border:1px solid #214966;border-radius:999px;background:#0b1b2bcc;color:#a9e9ff;font-size:8px;letter-spacing:1.15px;white-space:nowrap;-webkit-app-region:no-drag;box-shadow:0 0 14px #20baff12}
+.holiday-badge span{color:#f5fdff;font-size:11px;text-shadow:0 0 9px #59dcff}
+@media(max-width:680px){.holiday-badge{display:none}}
+@media(prefers-reduced-motion:reduce){#snowfall{display:none!important}}
