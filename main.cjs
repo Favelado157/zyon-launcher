@@ -9,6 +9,7 @@ const updates = require('./updates.cjs');
 const edition = require('./edition.cjs');
 const offline = require('./offline.cjs');
 const versions = require('./versions.cjs');
+const skinStore = require('./skins.cjs');
 const publisher = require('./release-config.json');
 function discordInvite(value){
  if(!value)return '';try{const u=new URL(String(value).trim());if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash)return '';
@@ -62,7 +63,7 @@ async function state() {
     maxMemoryGB: Math.max(1, Math.min(16, Math.floor(os.totalmem() / 1024 ** 3) - 2)), platform: process.platform,
     account: profile.profile, profileError: profile.error, offlinePreview: false,
     authConfigured: false, update: lastUpdate, updateMessage,
-    updatesConfigured: !!config.githubRepository, discordConfigured: !!discordUrl, profile: context.selected.label+' — offline', root };
+    updatesConfigured: !!config.githubRepository, discordConfigured: !!discordUrl, skinServiceConfigured: !!publisher.skinServiceUrl, profile: context.selected.label+' — offline', root };
 }
 function register(channel, handler) {
   ipcMain.handle('zyon:' + channel, async (event, ...args) => {
@@ -92,6 +93,15 @@ async function prepareInstallation() {
   await log('Instância própria preparada.');
 }
 register('state', state);
+register('skins', () => skinStore.list(root,publisher.skinServiceUrl||''));
+register('skin-add', async () => {
+  noOperation(true);
+  const result=await dialog.showOpenDialog(window,{title:'Adicionar skin Minecraft (PNG 64×64)',properties:['openFile'],filters:[{name:'Skin Minecraft 64×64 PNG',extensions:['png']}]});
+  if(result.canceled||!result.filePaths.length)return skinStore.list(root,publisher.skinServiceUrl||'');
+  await skinStore.add(root,result.filePaths[0]);return skinStore.list(root,publisher.skinServiceUrl||'');
+});
+register('skin-select', async id => { noOperation(true);await skinStore.select(root,id);return skinStore.list(root,publisher.skinServiceUrl||''); });
+register('skin-remove', async id => { noOperation(true);await skinStore.remove(root,id);return skinStore.list(root,publisher.skinServiceUrl||''); });
 register('versions', options => versions.catalog(root,{refresh:options?.refresh===true}));
 register('select-version', async key=>{noOperation(true);busy=true;busyType='version';try{const selected=await versions.select(root,key);await saveConfig({...config,selectedVersion:selected.key});config.selectedVersion=selected.key;gameError='';}finally{busy=false;busyType='';}return state();});
 register('window-action', action=>{if(!['minimize','maximize','close'].includes(action))throw Error('Controle de janela inválido.');if(action==='minimize')window.minimize();if(action==='maximize'){if(window.isMaximized())window.unmaximize();else window.maximize();}if(action==='close'){window.close();return{closed:true};}return{maximized:!!window.isMaximized?.()};});
@@ -134,6 +144,11 @@ register('launch', async () => {
       session = await offline.resolveSession(config.offlineNickname);
     }
     const context=versions.context(config,root);
+    if(context.selected.kind==='zyon'){
+      const chosenSkin=await skinStore.apply(root,context.instanceDir,publisher.skinServiceUrl||'');
+      try{const result=await skinStore.publish(root,config.offlineNickname,publisher.skinServiceUrl||'');if(result.published)await log('Skin sincronizada para jogadores Zyon.');else if(result.reason==='nick_claimed_on_another_device')await log('A skin deste nick está vinculada a outra instalação.');}
+      catch(error){await log('A skin local será usada; falha na sincronização online: '+error.message);}
+    }
     const ready=context.selected.kind==='vanilla'?await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot):await game.readReady(root,config.instanceDir,config.minecraftRoot);
     if (!ready) throw new Error('A instalação está incompleta. Prepare-a novamente.');
     const java=context.selected.kind==='vanilla'?{executable:ready.javaExecutable}:await core.readJson(path.join(root,'java.json'));
