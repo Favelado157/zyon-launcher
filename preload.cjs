@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('zyon', Object.freeze({
   prepare: () => call('prepare'), cancel: () => call('cancel'), launch: () => call('launch'),
   versions: options => call('versions',options), selectVersion: key => call('select-version',key), windowAction: action => call('window-action',action),
   nickname: value => call('nickname', value),
+  skins: () => call('skins'), skinAdd: () => call('skin-add'), skinSelect: id => call('skin-select',id), skinRemove: id => call('skin-remove',id),
   checkUpdates: () => call('check-updates'), installUpdate: () => call('install-update'),
   folder: kind => call('folder', kind), external: kind => call('external', kind),
   onProgress(callback) {

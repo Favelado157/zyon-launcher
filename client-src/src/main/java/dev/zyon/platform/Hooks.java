@@ -14,6 +14,7 @@ public final class Hooks {
  public static void renderStart(){if(initialized)Platform.EVENTS.post(new TickEvent.RenderTickEvent(TickEvent.Phase.START));}
  public static void worldLast(float partial){if(initialized)Platform.EVENTS.post(new RenderWorldLastEvent(partial));}
  public static net.minecraft.util.ResourceLocation cape(net.minecraft.util.ResourceLocation original,net.minecraft.client.entity.AbstractClientPlayer player){return initialized?CapeSupport.location(original,player):original;}
+ public static net.minecraft.util.ResourceLocation skin(net.minecraft.util.ResourceLocation original,net.minecraft.client.entity.AbstractClientPlayer player){return SkinSupport.location(original,player);}
  public static void citAtlas(net.minecraft.client.renderer.texture.TextureMap atlas,net.minecraft.client.resources.IResourceManager manager){ArmorCit.prepare(atlas,manager);}
  public static net.minecraft.util.ResourceLocation citResource(net.minecraft.util.ResourceLocation vanilla,net.minecraft.util.ResourceLocation sprite,int level){return ArmorCit.atlasResource(vanilla,sprite,level);}
  public static net.minecraft.util.ResourceLocation citArmor(net.minecraft.util.ResourceLocation vanilla,net.minecraft.item.ItemStack item,int slot){return ArmorCit.armorTexture(vanilla,item,slot);}

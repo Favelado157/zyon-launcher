@@ -25,6 +25,8 @@ jobs:
         run: npm ci
       - name: Definir versão e canal de publicação
         shell: pwsh
+        env:
+          ZYON_SKIN_SERVICE_URL: ${{ vars.ZYON_SKIN_SERVICE_URL }}
         run: |
           $base = Get-Content package.json | ConvertFrom-Json
           $parts = $base.version.Split('.')

@@ -249,3 +249,21 @@ main>header{height:78px}
 .holiday-badge span{color:#f5fdff;font-size:11px;text-shadow:0 0 9px #59dcff}
 @media(max-width:680px){.holiday-badge{display:none}}
 @media(prefers-reduced-motion:reduce){#snowfall{display:none!important}}
+
+/* Galeria de skins */
+.skin-sharing-note{border:1px solid #24516b;background:linear-gradient(100deg,#0d2235,#0b1727);border-radius:7px;padding:13px 16px;margin:0 0 18px;color:#a8cce4;font-size:11px;line-height:1.6}
+.skin-sharing-note.local{border-color:#3a4858;color:#a6b5c4}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:13px}
+.skin-card{background:#0e1c2c;border:1px solid #223c52;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.skin-card.selected{border-color:#2499ca;box-shadow:inset 0 0 0 1px #1ab4ff30,0 0 16px #1ab4ff12}
+.skin-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.skin-card-name{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skin-selected-badge{font-size:8px;color:#6de4ff;border:1px solid #27627d;border-radius:999px;padding:3px 6px;white-space:nowrap}
+.skin-preview-wrap{height:112px;display:grid;place-items:center;background:linear-gradient(145deg,#091420,#11253a);border:1px solid #1a344b;border-radius:6px}
+.skin-preview{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+.skin-card-actions{display:flex;gap:7px}
+.skin-card-actions button{flex:1;padding:8px 7px;font-size:9px}
+.skin-empty{text-align:center;padding:28px}
+.skin-empty h2{margin-bottom:8px}
+.skin-empty p{color:var(--muted);font-size:11px}
+@media(max-width:600px){.skin-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.skin-card{padding:10px}}
