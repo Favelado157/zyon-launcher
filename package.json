@@ -46,7 +46,8 @@
       "edition.cjs",
       "offline.cjs",
       "versions.cjs",
-      "skins.cjs"
+      "skins.cjs",
+      "capes.cjs"
     ],
     "extraResources": [
       {
