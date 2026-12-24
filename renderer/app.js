@@ -82,6 +82,25 @@ function renderSkins(value){
 }
 async function refreshSkins(){renderSkins(await call('skins'));}
 
+function renderCapes(value){
+ const list=$('capeList'),empty=$('capeEmpty');if(!list||!empty)return;
+ list.replaceChildren();
+ for(const cape of value.items){
+  const card=document.createElement('article');card.className='skin-card'+(cape.id===value.selectedId?' selected':'');
+  const top=document.createElement('div');top.className='skin-card-top';
+  const name=document.createElement('strong');name.className='skin-card-name';name.textContent=cape.name;top.append(name);
+  if(cape.id===value.selectedId){const badge=document.createElement('span');badge.className='skin-selected-badge';badge.textContent='EM USO';top.append(badge);}
+  const stage=document.createElement('div');stage.className='skin-preview-wrap';
+  const image=document.createElement('img');image.className='skin-preview';image.src=cape.preview;image.alt='Prévia da capa '+cape.name;stage.append(image);
+  const actions=document.createElement('div');actions.className='skin-card-actions';
+  const select=document.createElement('button');select.className=cape.id===value.selectedId?'secondary':'primary';select.textContent=cape.id===value.selectedId?'Em uso':'Usar';select.dataset.capeId=cape.id;select.disabled=cape.id===value.selectedId;
+  actions.append(select);card.append(top,stage,actions);list.append(card);
+ }
+ empty.classList.toggle('hidden',value.items.length>0);
+}
+async function refreshCapes(){renderCapes(await call('capes'));}
+
+
 async function run(kind, task) {
   if (operation) return;
   operation = kind; applyBusy();
@@ -101,7 +120,9 @@ document.addEventListener('click',async event=>{
  try{
   if(button.dataset.window){const result=await call('windowAction',button.dataset.window);applyWindow(result);return;}
   if(button.dataset.profile){await chooseVersion(button.dataset.profile);return;}
-  if(button.dataset.page){showPage(button.dataset.page);if(button.dataset.page==='versions')loadVersions().catch(()=>{});if(button.dataset.page==='skins')refreshSkins().catch(error=>toast(error.message,true));return;}
+  if(button.dataset.page){showPage(button.dataset.page);if(button.dataset.page==='versions')loadVersions().catch(()=>{});if(button.dataset.page==='skins')refreshSkins().catch(error=>toast(error.message,true));
+refreshCapes().catch(error=>toast(error.message,true));if(button.dataset.page==='capes')refreshCapes().catch(error=>toast(error.message,true));return;}
+  if(button.dataset.capeId){renderCapes(await call('capeSelect',button.dataset.capeId));toast('Capa selecionada. Ela será aplicada ao abrir o Zyon Client.');return;}
   if(button.dataset.skinAction){
    if(button.dataset.skinAction==='select'){renderSkins(await call('skinSelect',button.dataset.skinId));toast('Skin selecionada para a próxima abertura do Zyon Client.');}
    else if(button.dataset.skinAction==='remove'){renderSkins(await call('skinRemove',button.dataset.skinId));toast('Skin removida da galeria.');}

@@ -2,24 +2,41 @@ package dev.zyon;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.concurrent.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.ResourceLocation;
-/** Loads public OptiFine capes by nickname without OptiFine classes or Forge. */
+/** Applies a locally selected Zyon cape and optionally retrieves public OptiFine capes by nickname. */
 public final class CapeSupport {
  private static final class Entry {volatile ResourceLocation texture;volatile long retry;volatile boolean loading;}
  private static final ConcurrentMap<String,Entry> entries=new ConcurrentHashMap<String,Entry>();
  private static final ThreadPoolExecutor worker=new ThreadPoolExecutor(1,2,30,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(32),new ThreadFactory(){public Thread newThread(Runnable r){Thread t=new Thread(r,"Zyon-cape");t.setDaemon(true);return t;}},new ThreadPoolExecutor.AbortPolicy());
+ private static ResourceLocation localTexture;private static String localId="";private static long localStamp=Long.MIN_VALUE;
+ private CapeSupport(){}
  public static ResourceLocation location(ResourceLocation original,AbstractClientPlayer player){
-  Feature feature=Zyon.instance.feature("optifinecape");Minecraft mc=Minecraft.getMinecraft();if(!feature.enabled()||(!feature.flag("others")&&player!=mc.thePlayer))return original;
+  if(player==null)return original;Minecraft mc=Minecraft.getMinecraft();if(mc==null)return original;
+  if(player==mc.thePlayer)return local(original,mc);
+  Feature feature=Zyon.instance.feature("optifinecape");if(!feature.enabled()||!feature.flag("others"))return original;
   final String name;try{name=CapeImages.nickname(player.getName());}catch(IllegalArgumentException e){return original;}
   if(entries.size()>=256&&!entries.containsKey(name))return original;
   Entry entry=entries.get(name);if(entry==null){Entry made=new Entry(),old=entries.putIfAbsent(name,made);entry=old==null?made:old;}
   if(!entry.loading&&entry.texture==null&&System.currentTimeMillis()>=entry.retry){final Entry pending=entry;pending.loading=true;try{worker.execute(new Runnable(){public void run(){load(name,pending);}});}catch(RejectedExecutionException e){pending.loading=false;pending.retry=System.currentTimeMillis()+30000;}}
   return entry.texture==null?original:entry.texture;
+ }
+ private static synchronized ResourceLocation local(ResourceLocation original,Minecraft mc){
+  File file=new File(mc.mcDataDir,"config/zyon/active-cape.txt");long stamp=file.isFile()?file.lastModified()*31L+file.length():-1L;
+  if(stamp==localStamp)return localTexture==null?original:localTexture;
+  localStamp=stamp;String id="";
+  try{if(file.isFile()){id=new String(Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8).trim();if(CapeCatalog.image(id)==null)id="";}}catch(IOException ignored){}
+  if(id.isEmpty()){if(localTexture!=null)try{mc.getTextureManager().deleteTexture(localTexture);}catch(Exception ignored){}localTexture=null;localId="";return original;}
+  if(id.equals(localId)&&localTexture!=null)return localTexture;
+  BufferedImage image=CapeCatalog.image(id);if(image==null)return original;
+  ResourceLocation next=mc.getTextureManager().getDynamicTextureLocation("zyon-cape-"+id,new DynamicTexture(image));
+  if(localTexture!=null)try{mc.getTextureManager().deleteTexture(localTexture);}catch(Exception ignored){}
+  localId=id;localTexture=next;return next;
  }
  private static void load(final String name,final Entry entry){
   Minecraft mc=Minecraft.getMinecraft();Path cache=new File(mc.mcDataDir,"config/zyon/capes/"+name+".png").toPath();

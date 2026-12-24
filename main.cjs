@@ -10,6 +10,7 @@ const edition = require('./edition.cjs');
 const offline = require('./offline.cjs');
 const versions = require('./versions.cjs');
 const skinStore = require('./skins.cjs');
+const capeStore = require('./capes.cjs');
 const publisher = require('./release-config.json');
 function discordInvite(value){
  if(!value)return '';try{const u=new URL(String(value).trim());if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash)return '';
@@ -94,6 +95,8 @@ async function prepareInstallation() {
 }
 register('state', state);
 register('skins', () => skinStore.list(root,publisher.skinServiceUrl||''));
+register('capes', () => capeStore.list(root));
+register('cape-select', async id => { noOperation(true);return capeStore.select(root,id); });
 register('skin-add', async () => {
   noOperation(true);
   const result=await dialog.showOpenDialog(window,{title:'Adicionar skin Minecraft (PNG 64×64)',properties:['openFile'],filters:[{name:'Skin Minecraft 64×64 PNG',extensions:['png']}]});
@@ -146,6 +149,8 @@ register('launch', async () => {
     const context=versions.context(config,root);
     if(context.selected.kind==='zyon'){
       const chosenSkin=await skinStore.apply(root,context.instanceDir,publisher.skinServiceUrl||'');
+      const chosenCape=await capeStore.apply(root,context.instanceDir);
+      if(chosenCape)await log('Capa selecionada aplicada: '+chosenCape.name+'.');
       try{const result=await skinStore.publish(root,config.offlineNickname,publisher.skinServiceUrl||'');if(result.published)await log('Skin sincronizada para jogadores Zyon.');else if(result.reason==='nick_claimed_on_another_device')await log('A skin deste nick está vinculada a outra instalação.');}
       catch(error){await log('A skin local será usada; falha na sincronização online: '+error.message);}
     }
