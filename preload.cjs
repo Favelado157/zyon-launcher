@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('zyon', Object.freeze({
   nickname: value => call('nickname', value),
   skins: () => call('skins'), skinAdd: () => call('skin-add'), skinSelect: id => call('skin-select',id), skinRemove: id => call('skin-remove',id),
   capes: () => call('capes'), capeSelect: id => call('cape-select',id),
+  themeBackground: () => call('theme-background'), themeBackgroundClear: () => call('theme-background-clear'),
+  themeAnimationFile: () => call('theme-animation-file'), themeAnimationClear: () => call('theme-animation-clear'), themePreview: () => call('theme-preview'),
   checkUpdates: () => call('check-updates'), installUpdate: () => call('install-update'),
   folder: kind => call('folder', kind), external: kind => call('external', kind),
   onProgress(callback) {

@@ -17,7 +17,7 @@ public final class Zyon {
  public final KeyBinding zoomKey=new KeyBinding("key.zyon.zoom",Keyboard.KEY_C,"key.categories.zyon");
  private final Minecraft mc=Minecraft.getMinecraft();
  public void init(){
-  instance=this;registerFeatures();engine=new Engine(this);dev.zyon.platform.Platform.EVENTS.register(engine);visuals=new Visuals(this);keystrokes=new Keystrokes(this);profiles=new Profiles(this,new java.io.File(mc.mcDataDir,"config/zyon"));
+  instance=this;registerFeatures();Branding.loadLauncherTheme();engine=new Engine(this);dev.zyon.platform.Platform.EVENTS.register(engine);visuals=new Visuals(this);keystrokes=new Keystrokes(this);profiles=new Profiles(this,new java.io.File(mc.mcDataDir,"config/zyon"));
   autoText=new AutoTextStore(new java.io.File(mc.mcDataDir,"config/zyon/chat/autotext.json"));try{autoText.load();}catch(java.io.IOException e){org.apache.logging.log4j.LogManager.getLogger("Zyon").warn("Autotexto nao foi carregado; arquivo original preservado.");}
   autoTextHotkeys=new AutoTextHotkeys(this);dev.zyon.platform.Platform.EVENTS.register(autoTextHotkeys);
   dev.zyon.platform.Platform.key(menuKey);dev.zyon.platform.Platform.key(panicKey);dev.zyon.platform.Platform.key(editorKey);dev.zyon.platform.Platform.key(zoomKey);
@@ -28,7 +28,7 @@ public final class Zyon {
  private void add(String id,String name,String desc,Feature.Category category,Setting... settings){features.add(new Feature(id,name,desc,category,settings));}
  private void registerFeatures(){Catalog.register(features);}
  public Feature feature(String id){for(Feature f:features)if(f.id.equalsIgnoreCase(id)||f.name.equalsIgnoreCase(id))return f;throw new IllegalArgumentException("Modulo desconhecido: "+id);}
- public int accent(){Feature t=feature("theme");if(t.flag("customAccent"))return t.setting("highlight").rgb();return t.flag("rainbow")?java.awt.Color.HSBtoRGB((System.currentTimeMillis()%8000)/8000f,.6f,1):new int[]{0xFF249BFF,0xFF72A7FF,0xFF58D9E8,0xFF72D9A0,0xFFFF83B7,0xFFFFB266}[t.setting("accent").integer()];}
+ public int accent(){Feature t=feature("theme");if(t.flag("customAccent"))return t.setting("highlight").rgb();if(t.flag("rainbow"))return java.awt.Color.HSBtoRGB((System.currentTimeMillis()%8000)/8000f,.6f,1);int fallback=new int[]{0xFF249BFF,0xFF72A7FF,0xFF58D9E8,0xFF72D9A0,0xFFFF83B7,0xFFFFB266}[t.setting("accent").integer()];return Branding.accent(fallback);}
  @SubscribeEvent public void key(InputEvent.KeyInputEvent event){
   int key=Keyboard.getEventKey();if(autoTextHotkeys.handle(key,Keyboard.getEventKeyState(),Keyboard.isRepeatEvent()))return;
   if(!Keyboard.getEventKeyState()||Keyboard.isRepeatEvent()||mc.currentScreen!=null)return;

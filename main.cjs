@@ -29,8 +29,68 @@ app.on('second-instance', () => { if (window) { if (window.isMinimized()) window
 const defaults = () => ({
   instanceDir: path.join(root, 'instances', 'zyon-client-1.8.9'), minecraftRoot: path.join(root, 'minecraft'),
   memoryGB: 2, githubRepository: publisher.githubRepository || '',
-  selectedVersion: versions.DEFAULT, edition: edition.EDITION, loginMode: 'nickname-offline', offlineNickname: '', previousInstanceDir: ''
+  selectedVersion: versions.DEFAULT, edition: edition.EDITION, loginMode: 'nickname-offline', offlineNickname: '', previousInstanceDir: '',
+  theme: { accent: '#1AB4FF', backgroundPath: '', animation: 'snow', animationPath: '', backgroundRevision: 0, animationRevision: 0 }
 });
+const themeDirectory = path.join(root, 'themes');
+const animationPresets = new Set(['snow', 'particles', 'aurora', 'custom']);
+function normalizeTheme(value = {}, fallback = defaults().theme) {
+  const accent = /^#[0-9a-f]{6}$/i.test(value?.accent || '') ? value.accent.toUpperCase() : fallback.accent;
+  const asset = (candidate, extensions) => {
+    if (typeof candidate !== 'string' || !candidate || !path.isAbsolute(candidate)) return '';
+    const resolved = path.resolve(candidate);
+    return core.inside(themeDirectory, resolved) && extensions.includes(path.extname(resolved).toLowerCase()) ? resolved : '';
+  };
+  const backgroundPath = asset(value?.backgroundPath, ['.png', '.jpg', '.jpeg']);
+  const animationPath = asset(value?.animationPath, ['.gif', '.mp4', '.webm']);
+  let animation = animationPresets.has(value?.animation) ? value.animation : fallback.animation;
+  if (animation === 'custom' && !animationPath) animation = 'snow';
+  return { accent, backgroundPath, animation, animationPath, backgroundRevision: Number.isSafeInteger(value?.backgroundRevision) ? value.backgroundRevision : 0, animationRevision: Number.isSafeInteger(value?.animationRevision) ? value.animationRevision : 0 };
+}
+async function chooseThemeAsset(kind) {
+  noOperation(false);
+  const background = kind === 'background';
+  const filters = background ? [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg'] }] : [{ name: 'Animações', extensions: ['gif', 'mp4', 'webm'] }];
+  const result = await dialog.showOpenDialog(window, { title: background ? 'Escolha o fundo do Zyon' : 'Escolha uma animação salva no PC', properties: ['openFile'], filters });
+  if (result.canceled || !result.filePaths.length) return state();
+  const source = path.resolve(result.filePaths[0]), extension = path.extname(source).toLowerCase();
+  const allowed = background ? ['.png', '.jpg', '.jpeg'] : ['.gif', '.mp4', '.webm'];
+  if (!allowed.includes(extension)) throw new Error('Formato de arquivo não suportado.');
+  const info = await fs.stat(source);
+  if (!info.isFile() || info.size > 32 * 1024 * 1024) throw new Error('O arquivo precisa ser menor que 32 MB.');
+  await fs.mkdir(themeDirectory, { recursive: true });
+  const property = background ? 'backgroundPath' : 'animationPath';
+  const destination = path.join(themeDirectory, (background ? 'background' : 'animation') + extension);
+  const previous = config.theme?.[property] || '';
+  const sameFile = process.platform === 'win32' ? source.toLowerCase() === destination.toLowerCase() : source === destination;
+  if (!sameFile) await fs.copyFile(source, destination);
+  config.theme = normalizeTheme({ ...config.theme, [property]: destination, animation: background ? config.theme.animation : 'custom', backgroundRevision: (config.theme.backgroundRevision || 0) + (background ? 1 : 0), animationRevision: (config.theme.animationRevision || 0) + (background ? 0 : 1) }, config.theme);
+  await saveConfig();
+  if (previous && previous !== destination && core.inside(themeDirectory, previous)) await fs.rm(previous, { force: true }).catch(() => {});
+  return state();
+}
+async function themeAssetData(file, kind) {
+  if (!file || !core.inside(themeDirectory, file) || !await core.exists(file)) return null;
+  const extension = path.extname(file).toLowerCase();
+  const types = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.gif':'image/gif', '.mp4':'video/mp4', '.webm':'video/webm' };
+  if (!types[extension]) return null;
+  const info = await fs.stat(file);
+  if (!info.isFile() || info.size > 32 * 1024 * 1024) return null;
+  return { dataUrl: 'data:' + types[extension] + ';base64,' + (await fs.readFile(file)).toString('base64'), kind };
+}
+async function syncClientTheme(instanceDir) {
+  const theme = normalizeTheme(config.theme);
+  const directory = path.join(instanceDir, 'config', 'zyon');
+  await fs.mkdir(directory, { recursive: true });
+  let background = '';
+  if (theme.backgroundPath && await core.exists(theme.backgroundPath)) {
+    const extension = path.extname(theme.backgroundPath).toLowerCase();
+    background = 'launcher-background' + extension;
+    await fs.copyFile(theme.backgroundPath, path.join(directory, background));
+  }
+  const text = 'accent=' + theme.accent.slice(1) + '\nbackground=' + background + '\n';
+  await core.atomicWrite(path.join(directory, 'launcher-theme.properties'), text);
+}
 async function log(message) {
   const line = `${new Date().toISOString()}  ${String(message).replaceAll(/[\r\n]/g, ' ')}\n`;
   logChain = logChain.then(async () => {
@@ -121,12 +181,20 @@ register('pick', async kind => {
   await saveConfig(); return state();
 });
 register('settings', async value => {
-  noOperation(true);
+  noOperation(false);
   const gb = Number(value?.memoryGB), max = (await state()).maxMemoryGB;
   if (!Number.isInteger(gb) || gb < 1 || gb > max) throw new Error('Quantidade de memória inválida.');
-  config = { ...config, memoryGB: gb };
+  const patch = value?.theme || {};
+  const backgroundChanged = patch.backgroundPath !== undefined && patch.backgroundPath !== config.theme.backgroundPath;
+  const animationChanged = patch.animationPath !== undefined && patch.animationPath !== config.theme.animationPath;
+  config = { ...config, memoryGB: gb, theme: normalizeTheme({ ...config.theme, ...patch, backgroundRevision: (config.theme?.backgroundRevision || 0) + (backgroundChanged ? 1 : 0), animationRevision: (config.theme?.animationRevision || 0) + (animationChanged ? 1 : 0) }, config.theme) };
   await saveConfig(); return state();
 });
+register('theme-background', () => chooseThemeAsset('background'));
+register('theme-animation-file', () => chooseThemeAsset('animation'));
+register('theme-background-clear', async () => { noOperation(false); config.theme = normalizeTheme({ ...config.theme, backgroundPath: '', backgroundRevision: (config.theme.backgroundRevision || 0) + 1 }, config.theme); await saveConfig(); return state(); });
+register('theme-animation-clear', async () => { noOperation(false); config.theme = normalizeTheme({ ...config.theme, animation: 'snow', animationPath: '', animationRevision: (config.theme.animationRevision || 0) + 1 }, config.theme); await saveConfig(); return state(); });
+register('theme-preview', async () => ({ background: await themeAssetData(config.theme?.backgroundPath, 'image'), animation: await themeAssetData(config.theme?.animationPath, path.extname(config.theme?.animationPath || '').toLowerCase() === '.gif' ? 'image' : 'video') }));
 register('prepare', async () => {
   noOperation(true); if (process.platform !== 'win32') throw new Error('Esta distribuição prepara Minecraft para Windows x64.');
   busy = true; busyType = 'prepare'; controller = new AbortController();
@@ -148,6 +216,7 @@ register('launch', async () => {
     }
     const context=versions.context(config,root);
     if(context.selected.kind==='zyon'){
+      await syncClientTheme(context.instanceDir);
       const chosenSkin=await skinStore.apply(root,context.instanceDir,publisher.skinServiceUrl||'');
       const chosenCape=await capeStore.apply(root,context.instanceDir);
       if(chosenCape)await log('Capa selecionada aplicada: '+chosenCape.name+'.');
@@ -234,6 +303,7 @@ if (lock) app.whenReady().then(async () => {
     try { config.offlineNickname = offline.nickname(previous.offlineNickname); } catch { config.offlineNickname = ''; }
     if (typeof previous.minecraftRoot === 'string' && path.isAbsolute(previous.minecraftRoot)) config.minecraftRoot = previous.minecraftRoot;
     if (Number.isInteger(previous.memoryGB) && previous.memoryGB >= 1 && previous.memoryGB <= 16) config.memoryGB = previous.memoryGB;
+    config.theme = normalizeTheme(previous.theme || config.theme, config.theme);
   } catch { await log('Configuração inválida; valores padrão aplicados.'); }
   config.memoryGB = Math.min(config.memoryGB, Math.max(1, Math.min(16, Math.floor(os.totalmem() / 1024 ** 3) - 2)));
   await saveConfig();
