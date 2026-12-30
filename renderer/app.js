@@ -1,10 +1,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
 let current,operation='',page='home',currentStep=-1,updateAvailable=null;
+const startupStarted=performance.now();let startupFinished=false;
+function finishStartup(){if(startupFinished)return;startupFinished=true;const splash=$('startupScreen'),wait=Math.max(0,900-(performance.now()-startupStarted));setTimeout(()=>{if(!splash)return;splash.classList.add('is-hidden');setTimeout(()=>splash.remove(),700);},wait);}
 const steps=['minecraft','engine','java','client'],activity=[];
 function toast(message,error=false){$('toastText').textContent=String(message);$('toast').classList.remove('hidden');$('toast').classList.toggle('error',error);}
 async function call(name,...args){if(!window.zyon)throw Error('Abra o Zyon Client instalado.');const result=await window.zyon[name](...args);if(!result.ok)throw Error(result.error||'Não foi possível concluir.');return result.value;}
-function showPage(next){page=next;for(const element of document.querySelectorAll('.page'))element.classList.toggle('hidden',element.id!=='page-'+next);for(const element of document.querySelectorAll('.nav'))element.classList.toggle('active',element.dataset.page===next);}
+function showPage(next){const target=$('page-'+next);if(!target)return;const previous=$('page-'+page);page=next;for(const element of document.querySelectorAll('.nav'))element.classList.toggle('active',element.dataset.page===next);if(previous&&previous!==target&&!previous.classList.contains('hidden')){previous.classList.remove('page-transition-in');previous.classList.add('page-transition-out');setTimeout(()=>{if(page!==previous.id.slice(5))previous.classList.add('hidden');previous.classList.remove('page-transition-out');},155);}target.classList.remove('hidden','page-transition-out','page-transition-in');void target.offsetWidth;target.classList.add('page-transition-in');setTimeout(()=>target.classList.remove('page-transition-in'),430);}
 function applyBusy(){
  const busy=!!operation||!!current?.busy,running=!!current?.running,blocked=busy||running;
  for(const element of document.querySelectorAll('[data-pick],#memory,#saveAction,#prepareAction,#nicknameAction,#nicknameInput,#versionPicker,[data-profile]'))element.disabled=blocked;
@@ -19,8 +21,9 @@ function setAccent(color){if(/^#[0-9a-f]{6}$/i.test(color||'')){document.documen
 function applyPersonalization(theme={}){
  const accent=/^#[0-9a-f]{6}$/i.test(theme.accent||'')?theme.accent:'#1AB4FF';setAccent(accent);
  const colorInput=$('themeAccent');if(colorInput&&document.activeElement!==colorInput)colorInput.value=accent;
- document.querySelectorAll('[data-animation]').forEach(button=>button.classList.toggle('selected',button.dataset.animation===(theme.animation||'snow')));
- setLauncherAnimation(theme.animation||'snow');
+ const animation=theme.animation==='snow'?'flow':(theme.animation||'flow');
+ document.querySelectorAll('[data-animation]').forEach(button=>button.classList.toggle('selected',button.dataset.animation===animation));
+ setLauncherAnimation(animation);
  const backgroundKey=[theme.backgroundPath||'',theme.backgroundRevision||0].join('|'),animationKey=[theme.animationPath||'',theme.animationRevision||0].join('|');
  if(backgroundKey===themeBackgroundPreviewKey&&animationKey===themeAnimationPreviewKey)return;
  const updateBackground=backgroundKey!==themeBackgroundPreviewKey,updateAnimation=animationKey!==themeAnimationPreviewKey;
@@ -151,7 +154,7 @@ refreshCapes().catch(error=>toast(error.message,true));if(button.dataset.page===
    case 'theme-background-clear':render(await call('themeBackgroundClear'));toast('Fundo padrão restaurado.');break;
    case 'theme-animation-file':render(await call('themeAnimationFile'));toast('Animação do PC selecionada.');break;
    case 'theme-animation-clear':render(await call('themeAnimationClear'));toast('Animação salva removida.');break;
-   case 'theme-reset':render(await call('settings',{memoryGB:current.memoryGB,theme:{accent:'#1AB4FF',backgroundPath:'',animation:'snow',animationPath:''}}));toast('Personalização padrão restaurada.');break;
+   case 'theme-reset':render(await call('settings',{memoryGB:current.memoryGB,theme:{accent:'#1AB4FF',backgroundPath:'',animation:'flow',animationPath:''}}));toast('Personalização padrão restaurada.');break;
    case 'skin-add':renderSkins(await call('skinAdd'));toast('Skin salva na galeria.');break;
    case 'refresh-versions':await loadVersions(true);break;
    case 'primary':await play();break;
@@ -175,7 +178,7 @@ $('memory').addEventListener('input',()=>{$('memoryValue').textContent=$('memory
 window.zyon?.onProgress(progress);
 window.zyon?.onEvent('game-state',value=>{if(current)current.running=value.running;refresh().catch(()=>{});if(value.error)toast(value.error,true);else if(value.ready)toast('Minecraft carregado.');});
 window.zyon?.onEvent('update-state',value=>{renderUpdate(value,value.error);applyBusy();});window.zyon?.onEvent('update-download',value=>{$('updateProgress').textContent='Baixando atualização: '+(value.total?Math.floor(100*value.received/value.total):0)+'%';});
-refresh().then(()=>loadVersions()).catch(error=>toast(error.message,true));
+refresh().then(()=>{finishStartup();loadVersions().catch(error=>toast(error.message,true));}).catch(error=>{finishStartup();toast(error.message,true);});
 refreshSkins().catch(error=>toast(error.message,true));
 
 let catalogProfiles=[{key:'zyon-1.8.9',kind:'zyon',id:'1.8.9',label:'Zyon Client 1.8.9'}],catalogLoading=null;
@@ -208,10 +211,10 @@ $('versionPicker').addEventListener('click',()=>{const open=$('versionPanel').cl
 $('closeVersionPanel').addEventListener('click',closeVersions);$('versionSearch').addEventListener('input',renderVersions);$('installationsSearch').addEventListener('input',renderVersions);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVersions();});document.addEventListener('click',e=>{if(!e.target.closest('#versionPanel,#versionPicker'))closeVersions();});window.zyon?.onEvent('window-state',applyWindow);
 
-let animationMode='snow',animationRaf=0,animationParticles=[],animationWidth=0,animationHeight=0,animationRatio=1,animationResize=null;
+let animationMode='flow',animationRaf=0,animationParticles=[],animationWidth=0,animationHeight=0,animationRatio=1,animationResize=null;
 function setLauncherAnimation(mode){
- const canvas=$('snowfall');if(!canvas)return;
- const allowed=['snow','particles','aurora','custom'];mode=allowed.includes(mode)?mode:'snow';const leavingCustom=animationMode==='custom'&&mode!=='custom';if(mode===animationMode&&((mode==='custom')||animationRaf))return;animationMode=mode;
+ const canvas=$('ambientMotion');if(!canvas)return;
+ const allowed=['flow','particles','aurora','custom'];mode=allowed.includes(mode)?mode:'flow';const leavingCustom=animationMode==='custom'&&mode!=='custom';if(mode===animationMode&&((mode==='custom')||animationRaf))return;animationMode=mode;
  if(leavingCustom){const video=$('customAnimationVideo'),image=$('customAnimationImage');video.pause();video.removeAttribute('src');image.removeAttribute('src');video.classList.add('hidden');image.classList.add('hidden');}
  if(animationRaf){cancelAnimationFrame(animationRaf);animationRaf=0;}
  if(mode==='custom'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const context=canvas.getContext('2d');context?.clearRect(0,0,canvas.width,canvas.height);return;}
@@ -220,8 +223,9 @@ function setLauncherAnimation(mode){
  function resize(){const box=canvas.getBoundingClientRect();animationWidth=box.width;animationHeight=box.height;animationRatio=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.round(animationWidth*animationRatio));canvas.height=Math.max(1,Math.round(animationHeight*animationRatio));context.setTransform(animationRatio,0,0,animationRatio,0,0);const amount=Math.min(72,Math.max(30,Math.round(animationWidth/19)));animationParticles=Array.from({length:amount},()=>({x:random(0,animationWidth),y:random(0,animationHeight),r:random(1,3),speed:random(.35,1.25),phase:random(0,6.28),opacity:random(.25,.7)}));}
  resize();let last=0;
  function draw(now){if(document.hidden){animationRaf=0;return;}animationRaf=requestAnimationFrame(draw);if(now-last<33)return;last=now;context.clearRect(0,0,animationWidth,animationHeight);
-  if(mode==='snow'){
-   for(const p of animationParticles){p.y+=p.speed;p.x+=Math.sin(now*.0007+p.phase)*.3;if(p.y>animationHeight+4){p.y=-4;p.x=random(0,animationWidth);}context.beginPath();context.arc(p.x,p.y,p.r,0,Math.PI*2);context.fillStyle='rgba(226,246,255,'+(p.opacity*(.86+.14*Math.sin(now*.001+p.phase)))+')';context.fill();}
+  if(mode==='flow'){
+   const color=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#1ab4ff';
+   for(const p of animationParticles){p.y-=p.speed*.68;p.x+=Math.sin(now*.0005+p.phase)*.7;if(p.y< -8){p.y=animationHeight+8;p.x=random(0,animationWidth);}const length=10+p.r*7;context.globalAlpha=p.opacity*.7;context.strokeStyle=color;context.lineWidth=Math.max(1,p.r*.7);context.beginPath();context.moveTo(p.x,p.y);context.lineTo(p.x-Math.sin(p.phase+now*.0007)*length,p.y+length);context.stroke();context.globalAlpha=p.opacity;context.fillStyle='#dff9ff';context.beginPath();context.arc(p.x,p.y,p.r*1.15,0,Math.PI*2);context.fill();}context.globalAlpha=1;
   }else if(mode==='particles'){
    const color=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#1ab4ff';
    for(let i=0;i<animationParticles.length;i++){const p=animationParticles[i];p.y-=p.speed*.45;p.x+=Math.sin(now*.00055+p.phase)*.48;if(p.y< -4){p.y=animationHeight+4;p.x=random(0,animationWidth);}for(let j=i+1;j<animationParticles.length;j++){const q=animationParticles[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<88){context.globalAlpha=(1-d/88)*.18;context.strokeStyle=color;context.beginPath();context.moveTo(p.x,p.y);context.lineTo(q.x,q.y);context.stroke();}}context.globalAlpha=p.opacity;context.fillStyle=color;context.beginPath();context.arc(p.x,p.y,p.r,0,Math.PI*2);context.fill();}context.globalAlpha=1;

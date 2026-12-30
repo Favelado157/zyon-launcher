@@ -30,10 +30,10 @@ const defaults = () => ({
   instanceDir: path.join(root, 'instances', 'zyon-client-1.8.9'), minecraftRoot: path.join(root, 'minecraft'),
   memoryGB: 2, githubRepository: publisher.githubRepository || '',
   selectedVersion: versions.DEFAULT, edition: edition.EDITION, loginMode: 'nickname-offline', offlineNickname: '', previousInstanceDir: '',
-  theme: { accent: '#1AB4FF', backgroundPath: '', animation: 'snow', animationPath: '', backgroundRevision: 0, animationRevision: 0 }
+  theme: { accent: '#1AB4FF', backgroundPath: '', animation: 'flow', animationPath: '', backgroundRevision: 0, animationRevision: 0 }
 });
 const themeDirectory = path.join(root, 'themes');
-const animationPresets = new Set(['snow', 'particles', 'aurora', 'custom']);
+const animationPresets = new Set(['flow', 'particles', 'aurora', 'custom']);
 function normalizeTheme(value = {}, fallback = defaults().theme) {
   const accent = /^#[0-9a-f]{6}$/i.test(value?.accent || '') ? value.accent.toUpperCase() : fallback.accent;
   const asset = (candidate, extensions) => {
@@ -43,8 +43,9 @@ function normalizeTheme(value = {}, fallback = defaults().theme) {
   };
   const backgroundPath = asset(value?.backgroundPath, ['.png', '.jpg', '.jpeg']);
   const animationPath = asset(value?.animationPath, ['.gif', '.mp4', '.webm']);
-  let animation = animationPresets.has(value?.animation) ? value.animation : fallback.animation;
-  if (animation === 'custom' && !animationPath) animation = 'snow';
+  const storedAnimation = value?.animation === 'snow' ? 'flow' : value?.animation;
+  let animation = animationPresets.has(storedAnimation) ? storedAnimation : fallback.animation;
+  if (animation === 'custom' && !animationPath) animation = 'flow';
   return { accent, backgroundPath, animation, animationPath, backgroundRevision: Number.isSafeInteger(value?.backgroundRevision) ? value.backgroundRevision : 0, animationRevision: Number.isSafeInteger(value?.animationRevision) ? value.animationRevision : 0 };
 }
 async function chooseThemeAsset(kind) {
@@ -193,7 +194,7 @@ register('settings', async value => {
 register('theme-background', () => chooseThemeAsset('background'));
 register('theme-animation-file', () => chooseThemeAsset('animation'));
 register('theme-background-clear', async () => { noOperation(false); config.theme = normalizeTheme({ ...config.theme, backgroundPath: '', backgroundRevision: (config.theme.backgroundRevision || 0) + 1 }, config.theme); await saveConfig(); return state(); });
-register('theme-animation-clear', async () => { noOperation(false); config.theme = normalizeTheme({ ...config.theme, animation: 'snow', animationPath: '', animationRevision: (config.theme.animationRevision || 0) + 1 }, config.theme); await saveConfig(); return state(); });
+register('theme-animation-clear', async () => { noOperation(false); config.theme = normalizeTheme({ ...config.theme, animation: 'flow', animationPath: '', animationRevision: (config.theme.animationRevision || 0) + 1 }, config.theme); await saveConfig(); return state(); });
 register('theme-preview', async () => ({ background: await themeAssetData(config.theme?.backgroundPath, 'image'), animation: await themeAssetData(config.theme?.animationPath, path.extname(config.theme?.animationPath || '').toLowerCase() === '.gif' ? 'image' : 'video') }));
 register('prepare', async () => {
   noOperation(true); if (process.platform !== 'win32') throw new Error('Esta distribuição prepara Minecraft para Windows x64.');
