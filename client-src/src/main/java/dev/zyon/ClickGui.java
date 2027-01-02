@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 
 /** Catalog and detail pages use the same coordinate system for drawing and hit tests. */
 public final class ClickGui extends GuiScreen {
- private final Zyon client;private Feature selected;private int scroll,category,scene;private boolean list,binding,cheats;
+ private final Zyon client;private Feature selected;private int scroll,category,scene;private boolean list,binding;
  private float scale;private int ox,oy,mx,my;private long opened;
  private GuiTextField search,hex,number;private double colorBefore;private Setting editingColor,editingNumber,dragging;private String tip="",notice="";
  private final java.util.List<Row> rows=new ArrayList<Row>();private final java.util.List<Card> cards=new ArrayList<Card>();
@@ -45,7 +45,7 @@ public final class ClickGui extends GuiScreen {
   if(!theme().flag("hideBackground")){int a=theme().flag("transitions")?(int)(150*Math.min(1,(System.currentTimeMillis()-opened)/180f)):150;drawRect(0,0,width,height,(a<<24)|0x080B14);}
   GlStateManager.pushMatrix();GlStateManager.translate(ox,oy,0);GlStateManager.scale(scale,scale,1);
   try{
-   rect(0,0,W,34,0xEC101521);Branding.image(Branding.LOGO,13,5,24,24);label("ZYON",44,13);button("Menu",126,6,65,false);button("Recursos",196,6,65,!cheats);button("Xit",348,6,65,cheats);button("Opcoes",266,6,72,false);text(mc.thePlayer==null?"Zyon Client":mc.thePlayer.getName(),610,13,0xFFAEBBD1);button("X",758,6,28,false);
+   rect(0,0,W,34,0xEC101521);Branding.image(Branding.LOGO,13,5,24,24);label("ZYON",44,13);button("Menu",126,6,65,false);button("Recursos",196,6,65,true);button("Opcoes",266,6,72,false);text(mc.thePlayer==null?"Zyon Client":mc.thePlayer.getName(),610,13,0xFFAEBBD1);button("X",758,6,28,false);
    rect(LEFT-1,TOP-1,PW+2,PH+2,theme().setting("frame").rgb());rect(LEFT,TOP,PW,PH,bg());if(theme().flag("contrast"))rect(LEFT,TOP,PW,PH,0x66000000);
    if(selected==null)catalog();else detail(partial);
    text("Shift direito: menu   /   Ctrl direito: editar HUD",74,438,0xFF8794AB);text("1.8.9",691,438,0xFF8794AB);
@@ -53,12 +53,12 @@ public final class ClickGui extends GuiScreen {
    if(editingColor!=null)colorPicker();else if(!tip.isEmpty())tooltip(tip);
   }finally{GL11.glDisable(GL11.GL_SCISSOR_TEST);GlStateManager.color(1,1,1,1);GlStateManager.popMatrix();}
  }
- private boolean categoryMatches(Feature f){if(category==0)return true;if(category==1)return f.flag("_favorite");if(cheats){String group=CheatCatalog.group(f.id);return category==2&&group.equals("Combate")||category==3&&group.equals("Movimento")||category==4&&group.equals("Utilidades");}return category==2&&Catalog.widget(f)||category==3&&f.category==Feature.Category.RENDER||category==4&&f.category==Feature.Category.INTERFACE;}
- private java.util.List<Feature> filtered(){java.util.List<Feature> out=new ArrayList<Feature>();String q=search.getText().toLowerCase(Locale.ROOT);for(Feature f:client.features)if((cheats?f.category==Feature.Category.CHEAT:f.category!=Feature.Category.CHEAT)&&categoryMatches(f)&&(f.name.toLowerCase(Locale.ROOT).contains(q)||f.description.toLowerCase(Locale.ROOT).contains(q)))out.add(f);return out;}
+ private boolean categoryMatches(Feature f){if(category==0)return true;if(category==1)return f.flag("_favorite");return category==2&&Catalog.widget(f)||category==3&&f.category==Feature.Category.RENDER||category==4&&f.category==Feature.Category.INTERFACE;}
+ private java.util.List<Feature> filtered(){java.util.List<Feature> out=new ArrayList<Feature>();String q=search.getText().toLowerCase(Locale.ROOT);for(Feature f:client.features)if((f.category!=Feature.Category.CHEAT||f.id.equals("autosprint"))&&categoryMatches(f)&&(f.name.toLowerCase(Locale.ROOT).contains(q)||f.description.toLowerCase(Locale.ROOT).contains(q)))out.add(f);return out;}
  private void catalog(){
-  label(cheats?"Xit":"Recursos",74,76);text(cheats?"Combate / movimento / utilidades":"Seu jogo. Do seu jeito.",140,76,0xFF98A5BD);button(cheats?"Desligar Xit":"Editar widgets",601,68,125,false);
+  label("Recursos",74,76);text("Seu jogo. Do seu jeito.",140,76,0xFF98A5BD);button("Editar widgets",601,68,125,false);
   rect(70,100,404,30,0xFF0E1320);if(search.getText().isEmpty()&&!search.isFocused())text("Pesquisar recursos...",80,111,0xFF8592AC);search.drawTextBox();
-  button((cheats?new String[]{"Todos","Favoritos","Combate","Movimento","Utilidades"}:new String[]{"Todos","Favoritos","Widgets","Visual","Aparencia"})[category],484,102,127,false);button(list?"Grade":"Lista",619,102,107,false);
+  button(new String[]{"Todos","Favoritos","Widgets","Visual","Aparencia"}[category],484,102,127,false);button(list?"Grade":"Lista",619,102,107,false);
   cards.clear();java.util.List<Feature> fs=filtered();int cols=list?1:2;int count=CatalogLayout.rows(fs.size(),list);scroll=CatalogLayout.clamp(scroll,fs.size(),list);
   clip(69,140,660,268);for(int i=0;i<fs.size();i++){Feature f=fs.get(i);int[] geometry=CatalogLayout.card(i,list,scroll);int cx=geometry[0],cy=geometry[1],cw=geometry[2];cards.add(new Card(f,cx,cy,cw));rect(cx,cy,cw,53,hit(cx,cy,cw,53)?0xFF30394D:card());rect(cx+9,cy+10,32,32,0xFF111B2B);drawFeatureIcon(f,cx+17,cy+18);label(fontRendererObj.trimStringToWidth(f.name,cw-115),cx+51,cy+12);text(fontRendererObj.trimStringToWidth(f.description,cw-85),cx+51,cy+32,0xFF9BA7BE);if(!f.id.equals("theme"))toggle(f.enabled(),cx+cw-41,cy+10);text("?",cx+cw-21,cy+36,0xFFAFC3E4);if(hit(cx+cw-30,cy+29,28,22))tip=FeatureHelp.describe(f);}
   GL11.glDisable(GL11.GL_SCISSOR_TEST);bar(scroll,count*61,269,734,140);if(fs.isEmpty())text("Nenhum recurso encontrado.",87,162,0xFFAEBAD0);
@@ -69,7 +69,7 @@ public final class ClickGui extends GuiScreen {
  private int settingsTop(){return Catalog.widget(selected)?252:visualPreview()?226:112;}
  private java.util.List<Setting> shown(){java.util.List<Setting> out=new ArrayList<Setting>();for(Setting s:selected.settings)if(!s.id.startsWith("_")&&!(Catalog.widget(selected)&&(s.id.equals("x")||s.id.equals("y"))))out.add(s);return out;}
  private void detail(float partial){
-  button(cheats?"< Xit":"< Recursos",72,68,125,false);label(selected.name,211,76);button(selected.flag("_favorite")?"*":"+",562,68,27,selected.flag("_favorite"));
+  button("< Recursos",72,68,125,false);label(selected.name,211,76);button(selected.flag("_favorite")?"*":"+",562,68,27,selected.flag("_favorite"));
   if(Catalog.widget(selected))button("Editar widgets",597,68,129,false);else if(!selected.id.equals("theme"))toggle(selected.enabled(),692,73);
   int top=settingsTop();
   if(visualPreview())visualPreview(partial);
@@ -116,9 +116,9 @@ public final class ClickGui extends GuiScreen {
  protected void mouseClicked(int x,int y,int b){
   mx=vx(x);my=vy(y);if(b!=0)return;
   if(editingColor!=null){pickerClick();return;}if(editingNumber!=null){number.mouseClicked(mx,my,b);return;}
-  if(hit(196,6,65,23)||hit(348,6,65,23)){cheats=hit(348,6,65,23);selected=null;binding=false;category=0;scroll=0;search.setText("");return;}
+  if(hit(196,6,65,23)){selected=null;binding=false;category=0;scroll=0;search.setText("");return;}
   if(hit(758,6,28,23)){mc.displayGuiScreen(null);return;}if(hit(126,6,65,23)){mc.displayGuiScreen(mc.theWorld==null?new GuiMainMenu():new GuiIngameMenu());return;}if(hit(266,6,72,23)){mc.displayGuiScreen(new GuiOptions(this,mc.gameSettings));return;}
-  if(selected==null){search.mouseClicked(mx,my,b);if(hit(601,68,125,23)){if(cheats){for(Feature f:client.features)if(f.category==Feature.Category.CHEAT)f.setEnabled(false);client.profiles.saveAutomatic();}else mc.displayGuiScreen(new HudEditor(client,this));return;}if(hit(484,102,127,23)){category=(category+1)%5;scroll=0;return;}if(hit(619,102,107,23)){list=!list;scroll=0;return;}if(my<140||my>=408)return;for(Card c:cards)if(hit(c.x,c.y,c.w,53)){sound();if(!c.f.id.equals("theme")&&hit(c.x+c.w-45,c.y+5,40,23))c.f.toggle();else{selected=c.f;scroll=0;}client.profiles.saveAutomatic();return;}}
+  if(selected==null){search.mouseClicked(mx,my,b);if(hit(601,68,125,23)){mc.displayGuiScreen(new HudEditor(client,this));return;}if(hit(484,102,127,23)){category=(category+1)%5;scroll=0;return;}if(hit(619,102,107,23)){list=!list;scroll=0;return;}if(my<140||my>=408)return;for(Card c:cards)if(hit(c.x,c.y,c.w,53)){sound();if(!c.f.id.equals("theme")&&hit(c.x+c.w-45,c.y+5,40,23))c.f.toggle();else{selected=c.f;scroll=0;}client.profiles.saveAutomatic();return;}}
   else{
    if(hit(72,68,125,23)){selected=null;scroll=0;binding=false;return;}if(hit(562,68,27,23)){selected.setting("_favorite").cycle();client.profiles.saveAutomatic();return;}
    if(Catalog.widget(selected)){if(hit(597,68,129,23)||hit(498,209,75,23)&&selected.enabled()){mc.displayGuiScreen(new HudEditor(client,this));return;}if(hit(555,209,161,23)){boolean adding=!selected.enabled();selected.toggle();client.profiles.saveAutomatic();if(adding)mc.displayGuiScreen(new HudEditor(client,this));return;}if(hit(626,182,84,16)){scene=Math.min(3,(mx-626)/21);return;}}

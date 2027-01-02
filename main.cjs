@@ -27,11 +27,31 @@ const lock = app.requestSingleInstanceLock();
 if (!lock) app.quit();
 app.on('second-instance', () => { if (window) { if (window.isMinimized()) window.restore(); window.focus(); } });
 const defaults = () => ({
-  instanceDir: path.join(root, 'instances', 'zyon-client-1.8.9'), minecraftRoot: path.join(root, 'minecraft'),
+  instanceDir: path.join(app.getPath('home'), '.minecraft'), minecraftRoot: path.join(app.getPath('home'), '.minecraft'),
   memoryGB: 2, githubRepository: publisher.githubRepository || '',
   selectedVersion: versions.DEFAULT, edition: edition.EDITION, loginMode: 'nickname-offline', offlineNickname: '', previousInstanceDir: '',
   theme: { accent: '#1AB4FF', backgroundPath: '', animation: 'flow', animationPath: '', backgroundRevision: 0, animationRevision: 0 }
 });
+async function mergeGameFolder(source, destination) {
+  if (!source || !path.isAbsolute(source)) return;
+  const from = path.resolve(source), to = path.resolve(destination);
+  if (from === to || core.inside(from, to) || core.inside(to, from)) return;
+  for (const name of ['mods', 'resourcepacks', 'shaderpacks', 'saves', 'screenshots', 'config']) {
+    const src = path.join(from, name), dest = path.join(to, name);
+    let entries;
+    try { entries = await fs.readdir(src, { withFileTypes: true }); } catch { continue; }
+    await fs.mkdir(dest, { recursive: true });
+    async function copyMissing(a, b, list) {
+      for (const entry of list) {
+        if (entry.isSymbolicLink()) continue;
+        const input = path.join(a, entry.name), output = path.join(b, entry.name);
+        if (entry.isDirectory()) { await fs.mkdir(output, { recursive: true }); await copyMissing(input, output, await fs.readdir(input, { withFileTypes: true })); }
+        else if (entry.isFile()) { try { await fs.copyFile(input, output, require('node:fs').constants.COPYFILE_EXCL); } catch (error) { if (error.code !== 'EEXIST') throw error; } }
+      }
+    }
+    await copyMissing(src, dest, entries);
+  }
+}
 const themeDirectory = path.join(root, 'themes');
 const animationPresets = new Set(['flow', 'particles', 'aurora', 'custom']);
 function normalizeTheme(value = {}, fallback = defaults().theme) {
@@ -110,7 +130,7 @@ async function state() {
   const context=versions.context(config,root);
   let installed = false;
   try {
-    if(context.selected.kind==='vanilla'){installed=!!await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot);}else{
+    if(context.selected.kind==='vanilla'||context.selected.kind==='forge'){installed=!!await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot);}else{
     await edition.validateInstance(config.instanceDir, payload);
     const manifest = await core.readJson(path.join(payload, 'manifest.json'));
     const modFile = core.clientFile(config.instanceDir);
@@ -136,7 +156,7 @@ function register(channel, handler) {
 }
 async function prepareInstallation() {
   const context=versions.context(config,root);
-  if(context.selected.kind==='vanilla'){const prepared=await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot);if(prepared){notify('progress',{step:'done',percent:100,message:context.selected.label+' pronto para jogar.'});return;}await versions.prepare({root,versionId:context.selected.id,instanceDir:context.instanceDir,minecraftRoot:config.minecraftRoot,signal:controller.signal,emit:value=>notify('progress',value)});return;}
+  if(context.selected.kind==='vanilla'||context.selected.kind==='forge'){const prepared=await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot);if(prepared){notify('progress',{step:'done',percent:100,message:context.selected.label+' pronto para jogar.'});return;}if(context.selected.kind==='forge')await versions.prepareForge({root,profile:context.selected,instanceDir:context.instanceDir,minecraftRoot:config.minecraftRoot,signal:controller.signal,emit:value=>notify('progress',value)});else await versions.prepare({root,versionId:context.selected.id,instanceDir:context.instanceDir,minecraftRoot:config.minecraftRoot,signal:controller.signal,emit:value=>notify('progress',value)});return;}
   await edition.validateInstance(config.instanceDir, payload);
   await edition.migrateProfiles(config.previousInstanceDir, config.instanceDir);
   const localReady = await game.readReady(root, config.instanceDir, config.minecraftRoot);
@@ -176,9 +196,8 @@ register('pick', async kind => {
   const result = await dialog.showOpenDialog(window, { title: 'Pasta do Zyon Client', properties: ['openDirectory', 'createDirectory'] });
   if (result.canceled) return state();
   const selected = path.resolve(result.filePaths[0]);
-  if (core.inside(config.minecraftRoot, selected) || core.inside(selected, config.minecraftRoot)) throw new Error('Escolha uma pasta fora do cache do Minecraft.');
-  await edition.validateInstance(selected, payload);
-  config.instanceDir = selected;
+  await fs.mkdir(selected, { recursive: true });
+  config.instanceDir = selected; config.minecraftRoot = selected;
   await saveConfig(); return state();
 });
 register('settings', async value => {
@@ -224,9 +243,9 @@ register('launch', async () => {
       try{const result=await skinStore.publish(root,config.offlineNickname,publisher.skinServiceUrl||'');if(result.published)await log('Skin sincronizada para jogadores Zyon.');else if(result.reason==='nick_claimed_on_another_device')await log('A skin deste nick está vinculada a outra instalação.');}
       catch(error){await log('A skin local será usada; falha na sincronização online: '+error.message);}
     }
-    const ready=context.selected.kind==='vanilla'?await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot):await game.readReady(root,config.instanceDir,config.minecraftRoot);
+    const ready=context.selected.kind==='vanilla'||context.selected.kind==='forge'?await versions.readReady(context.stateRoot,context.instanceDir,config.minecraftRoot):await game.readReady(root,config.instanceDir,config.minecraftRoot);
     if (!ready) throw new Error('A instalação está incompleta. Prepare-a novamente.');
-    const java=context.selected.kind==='vanilla'?{executable:ready.javaExecutable}:await core.readJson(path.join(root,'java.json'));
+    const java=context.selected.kind==='vanilla'||context.selected.kind==='forge'?{executable:ready.javaExecutable}:await core.readJson(path.join(root,'java.json'));
     const gameLog = path.join(root, 'game.log');
     if (await core.exists(gameLog) && (await fs.stat(gameLog)).size > 5 * 1024 * 1024) await fs.rename(gameLog, gameLog + '.previous').catch(() => {});
     if (controller.signal.aborted) throw new Error('Inicialização cancelada.');
@@ -302,7 +321,11 @@ if (lock) app.whenReady().then(async () => {
     config.loginMode = 'nickname-offline';
     try{config.selectedVersion=versions.profile(previous.selectedVersion||versions.DEFAULT).key;}catch{config.selectedVersion=versions.DEFAULT;}
     try { config.offlineNickname = offline.nickname(previous.offlineNickname); } catch { config.offlineNickname = ''; }
-    if (typeof previous.minecraftRoot === 'string' && path.isAbsolute(previous.minecraftRoot)) config.minecraftRoot = previous.minecraftRoot;
+    const sharedMinecraft = path.join(app.getPath('home'), '.minecraft');
+    await mergeGameFolder(previous.instanceDir, sharedMinecraft);
+    await mergeGameFolder(previous.minecraftRoot, sharedMinecraft);
+    config.instanceDir = sharedMinecraft;
+    config.minecraftRoot = sharedMinecraft;
     if (Number.isInteger(previous.memoryGB) && previous.memoryGB >= 1 && previous.memoryGB <= 16) config.memoryGB = previous.memoryGB;
     config.theme = normalizeTheme(previous.theme || config.theme, config.theme);
   } catch { await log('Configuração inválida; valores padrão aplicados.'); }

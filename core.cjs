@@ -113,7 +113,6 @@ async function ensureJava(root, options = {}) {
   } catch (error) { await fs.rm(folder, { recursive: true, force: true }); throw error; }
 }
 async function prepare({ root, instanceDir, minecraftRoot, payload, memoryGB = 2, signal, emit = () => {} }) {
-  if (inside(minecraftRoot, instanceDir) || inside(instanceDir, minecraftRoot)) throw new Error('A instância e o cache devem ficar separados.');
   await fs.mkdir(instanceDir, { recursive: true }); await fs.mkdir(minecraftRoot, { recursive: true });
   const options = { signal }, metadataFile = path.join(minecraftRoot, 'versions', '1.8.9', '1.8.9.json');
   emit({ step: 'minecraft', percent: 5, message: 'Conferindo os arquivos oficiais do Minecraft 1.8.9…' });

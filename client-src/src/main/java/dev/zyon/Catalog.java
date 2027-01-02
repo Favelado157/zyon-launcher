@@ -15,7 +15,7 @@ public final class Catalog {
   add(fs,"triggerbot","TriggerBot","Ataca a entidade na mira. Usa os filtros do KillAura.",CHEAT,number("cps","Ataques / segundo",8,1,20,1),number("range","Alcance",3,1,6,.1),bool("weapon","Exigir arma",true));
   add(fs,"autoclicker","AutoClicker","Repete ataques no alvo da mira ao segurar o botao esquerdo. Funciona em todos os mobs, incluindo golems, e jogadores, no alcance normal. Nao depende dos filtros do KillAura.",CHEAT,number("cps","Cliques / segundo",10,1,20,1),bool("weapon","Exigir arma",true));
   add(fs,"aimassist","AimAssist","Ajusta a mira ao segurar o botao esquerdo. Usa os filtros de alvo do KillAura.",CHEAT,number("range","Alcance",4,1,6,.1),number("fov","Campo de visao",60,5,180,5),number("turn","Graus / tick",4,.5,20,.5),bool("weapon","Exigir arma",true));
-  add(fs,"autosprint","AutoSprint","Mantem a corrida ao andar.",CHEAT,bool("omni","Todas as direcoes",false));
+  add(fs,"autosprint","AutoSprint","Mantem a corrida ao andar.",Feature.Category.MOVEMENT,bool("omni","Todas as direcoes",false));
   add(fs,"fly","Fly","Espaco sobe, agachar desce.",CHEAT,number("speed","Velocidade horizontal",.5,.1,2,.05),number("vertical","Velocidade vertical",.35,.1,1.5,.05));
   add(fs,"speed","Speed","Velocidade horizontal e bunny hop opcional.",CHEAT,number("speed","Blocos / tick",.35,.1,1.2,.01),bool("bhop","Bunny hop",false));
   add(fs,"step","Step","Altura de subida; restaura ao desligar.",CHEAT,number("height","Altura em blocos",1,.6,2.5,.1));

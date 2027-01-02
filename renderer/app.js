@@ -38,7 +38,7 @@ function render(state){
  $('statusBadge').textContent=state.running?state.gameReady?'Minecraft em execução':'Iniciando Minecraft…':!state.account?'Escolha seu nick':state.installed?'Arquivos preparados':'Prepare os arquivos';
  $('statusBadge').classList.toggle('ready',state.installed||state.running);$('installDot').classList.toggle('hidden',state.installed);
  $('appVersion').textContent='v'+state.version;$('currentVersion').textContent='v'+state.version;
- $('instancePath').value=state.instanceDir;$('minecraftPath').value=state.minecraftRoot;$('previousAction').classList.toggle('hidden',!state.previousInstanceDir);
+ if($('instancePath'))$('instancePath').value=state.instanceDir;$('minecraftPath').value=state.minecraftRoot;$('previousAction').classList.toggle('hidden',!state.previousInstanceDir);
  $('memory').max=state.maxMemoryGB;if(document.activeElement!==$('memory')){$('memory').value=state.memoryGB;$('memoryValue').textContent=state.memoryGB;}$('maxMemory').textContent=state.maxMemoryGB+' GB';
  $('heroStatus').textContent=state.running?state.gameReady?'Jogo em execução':'Iniciando Minecraft':!state.account?'Escolha seu nick':state.installed?'Pronto para jogar':'Sua próxima partida';
  $('heroHint').textContent=state.gameError|| (state.running?selected().label+' em execução.':state.account?'Perfil '+state.account.name+' · modo offline, sem login neste aplicativo.':state.profileError||'Digite seu nick para jogar offline.');
@@ -181,18 +181,27 @@ window.zyon?.onEvent('update-state',value=>{renderUpdate(value,value.error);appl
 refresh().then(()=>{finishStartup();loadVersions().catch(error=>toast(error.message,true));}).catch(error=>{finishStartup();toast(error.message,true);});
 refreshSkins().catch(error=>toast(error.message,true));
 
+// Cursor neon local ao Launcher; não envia nem captura entrada do jogo.
+const virtualCursor=$('virtualCursor');document.documentElement.classList.add('has-virtual-cursor');
+document.addEventListener('mousemove',event=>{if(!virtualCursor)return;virtualCursor.style.transform=`translate3d(${event.clientX}px,${event.clientY}px,0)`;virtualCursor.classList.add('visible');});
+document.addEventListener('mouseleave',()=>virtualCursor?.classList.remove('visible'));
+document.addEventListener('mouseenter',()=>virtualCursor?.classList.add('visible'));
+document.addEventListener('pointerdown',()=>virtualCursor?.classList.add('pressed'));
+document.addEventListener('pointerup',()=>virtualCursor?.classList.remove('pressed'));
+window.addEventListener('blur',()=>virtualCursor?.classList.remove('visible','pressed'));
+
 let catalogProfiles=[{key:'zyon-1.8.9',kind:'zyon',id:'1.8.9',label:'Zyon Client 1.8.9'}],catalogLoading=null;
 function selected(){return current?.selectedProfile||catalogProfiles[0];}
-function note(profile){return profile.kind==='zyon'?'HUD + recursos do Zyon':'Minecraft Java · Vanilla';}
+function note(profile){return profile.kind==='zyon'?'HUD + recursos do Zyon':profile.kind==='forge'?'Forge + mods · pasta .minecraft':'Minecraft Java · Vanilla';}
 function available(){const list=[...catalogProfiles];if(current?.selectedProfile&&!list.some(p=>p.key===current.selectedProfile.key))list.push(current.selectedProfile);return list;}
 function renderSelection(){
  const p=selected(),zyon=p.kind==='zyon';$('selectedVersionName').textContent=p.label;$('selectedVersionNote').textContent=note(p);$('installVersionLabel').textContent=p.id;
  $('profileNickname').textContent=current?.account?.name||'Escolher meu nick';$('profileInitials').textContent=(current?.account?.name||'Z').slice(0,2).toUpperCase();
- $('heroEdition').textContent=zyon?'✦  A EXPERIÊNCIA ZYON':'◇  MINECRAFT JAVA · '+p.id;
- $('editionDescription').textContent=zyon?'Um novo jeito de viver seus blocos favoritos. Seu HUD, seus recursos e o seu estilo.':'Seu mundo no Minecraft '+p.id+'. Uma instalação própria, pronta para suas aventuras.';
- $('heroSpecs').replaceChildren(...(zyon?['HUD PERSONALIZÁVEL','CLIENT INDEPENDENTE','SEU NICK']:['MUNDOS SEPARADOS','JAVA AUTOMÁTICO','VERSÃO '+p.id]).map(text=>{const span=document.createElement('span');span.textContent=text;return span;}));
+ $('heroEdition').textContent=zyon?'✦  A EXPERIÊNCIA ZYON':p.kind==='forge'?'◇  MINECRAFT FORGE · '+p.gameVersion:'◇  MINECRAFT JAVA · '+p.id;
+ $('editionDescription').textContent=zyon?'Um novo jeito de viver seus blocos favoritos. Seu HUD, seus recursos e o seu estilo.':p.kind==='forge'?'Forge '+p.gameVersion+' com suporte a mods na pasta .minecraft.':'Seu mundo no Minecraft '+p.id+'. Pronto para suas aventuras.';
+ $('heroSpecs').replaceChildren(...(zyon?['HUD PERSONALIZÁVEL','CLIENT INDEPENDENTE','SEU NICK']:p.kind==='forge'?['FORGE','PASTA .MINECRAFT','MODS LOCAIS']:['PASTA .MINECRAFT','JAVA AUTOMÁTICO','VERSÃO '+p.id]).map(text=>{const span=document.createElement('span');span.textContent=text;return span;}));
  const folder=document.querySelector('[data-pick="instance"]');if(folder)folder.classList.toggle('hidden',!zyon);
- document.querySelector('[data-step="engine"] strong').textContent=zyon?'Zyon Client':'Bibliotecas do Minecraft';document.querySelector('[data-step="client"] strong').textContent=p.label;document.querySelector('[data-step="client"] p').textContent=zyon?'HUD, aba Xit e texturas de armadura incluídos.':'Minecraft Java vanilla, em uma pasta própria.';
+ document.querySelector('[data-step="engine"] strong').textContent=zyon?'Zyon Client':p.kind==='forge'?'Forge + bibliotecas':'Bibliotecas do Minecraft';document.querySelector('[data-step="client"] strong').textContent=p.label;document.querySelector('[data-step="client"] p').textContent=zyon?'HUD, recursos e texturas de armadura incluídos.':p.kind==='forge'?'Mods carregados da pasta .minecraft/mods.':'Minecraft Java vanilla, na pasta .minecraft.';
  applyWindow({maximized:!!current?.windowMaximized});renderVersions();
 }
 function applyWindow(value){const max=!!value?.maximized,b=$('maximizeAction');b.setAttribute('aria-label',max?'Restaurar janela':'Maximizar');b.title=max?'Restaurar janela':'Maximizar';b.innerHTML=max?'<svg viewBox="0 0 16 16"><path d="M5 3h8v8M3 5h8v8H3Z"/></svg>':'<svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg>';}
